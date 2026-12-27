@@ -56,7 +56,7 @@
 
             icon=$(find $out/share/zedsecure -name '*.png' | head -1)
             if [ -n "$icon" ]; then
-              install -Dm444 "$icon" $out/share/icons/hicolor/512x512/apps/zedsecure.png
+              install -Dm444 "$icon" $out/share/icons/hicolor/512x512/apps/365connect.png
             fi
             runHook postInstall
           '';

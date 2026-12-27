@@ -1,117 +1,112 @@
-> **365 Connect** is a fork of ZedSecure 3.3.0, kept under AGPL-3.0.
-> Everything the user sees is rebranded: app name, launcher icon, in-app logo, the big home mark
-> (now the lime "365" word mark) and every text line. Only OpenVPN and OpenConnect (Cisco) remain.
-> The add-server sheet offers just two things: import a `.ovpn` file, or add an OpenConnect server.
-> The Telegram channel, the donation page and the subscription-link UI are removed. Server
-> templates stay. Android, Linux, Windows and macOS targets build from the same source.
-> Package id: `com.connect365.vpn`. Version: 1.1.0. ABIs: arm64-v8a, armeabi-v7a, x86, x86_64.
-> APK and AAB files are in [Releases](https://github.com/My-VEnZo/365-Connect/releases).
-> Upstream source: [CluvexStudio/ZedSecure](https://github.com/CluvexStudio/ZedSecure).
->
-> **365 Connect** یک فورک از ZedSecure 3.3.0 است و AGPL-3.0 می‌ماند.
-> هر چیزی که کاربر می‌بیند عوض شده: اسم برنامه، آیکون، لوگوی داخل برنامه، علامت بزرگ صفحهٔ خانه
-> (حالا نشان «365» لیمویی است) و همهٔ متن‌ها. فقط OpenVPN و OpenConnect (Cisco) مانده.
-> در شیت «افزودن سرور» فقط دو کار هست: وارد کردن فایل `.ovpn` یا افزودن سرور OpenConnect.
-> کانال تلگرام، صفحهٔ حمایت مالی و بخش لینک سابسکریپشن حذف شده‌اند. تمپلیت‌های سرور می‌مانند.
-> اندروید، لینوکس، ویندوز و مک از همین سورس ساخته می‌شوند.
-> شناسه پکیج: `com.connect365.vpn`. ورژن 1.1.0. فایل‌های APK و AAB در بخش Releases هستند.
-
 <p align="center">
-  <img src="app/branding/logo.png" width="104" alt="365 Connect">
+  <img src="app/branding/logo.png" width="112" alt="365 Connect">
 </p>
 
-<h1 align="center">ZedSecure</h1>
+<h1 align="center">365 Connect</h1>
 
-<p align="center">Every way through, in one app.</p>
-
-<p align="center">
-  <a href="https://github.com/CluvexStudio/ZedSecure/releases/latest"><img src="https://img.shields.io/github/v/release/CluvexStudio/ZedSecure?style=flat-square&color=C7F24E&labelColor=15170B&label=release" alt="Latest release"></a>
-  <a href="https://play.google.com/store/apps/details?id=com.zedsecure.vpn"><img src="https://img.shields.io/badge/Google%20Play-install-C7F24E?style=flat-square&labelColor=15170B" alt="Google Play"></a>
-  <img src="https://img.shields.io/badge/Android%20%C2%B7%20Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-C7F24E?style=flat-square&labelColor=15170B" alt="Android, Linux, Windows, macOS">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-C7F24E?style=flat-square&labelColor=15170B" alt="AGPL-3.0"></a>
-</p>
-
-<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a> · <a href="README.ja.md">日本語</a></p>
-
-## What is ZedSecure?
-
-ZedSecure is a VPN and proxy client for Android, Linux, Windows and macOS that ships with more than one
-engine. When one route is blocked, the next one is already installed: Xray and sing-box for the
-usual protocols, Psiphon and Tor for when nothing else connects, DNS tunnels for networks that let
-little more than DNS through, and WireGuard, AmneziaWG, OpenConnect and IKEv2 for servers you
-already run. Engines can be chained through each other, and one tap tests every server and moves
-the connection to the fastest one.
+<p align="center">A clean VPN client for OpenVPN and Cisco OpenConnect.</p>
 
 <p align="center">
-  <img src="docs/assets/showcase.png" width="100%" alt="ZedSecure: home, servers and settings">
+  <a href="https://github.com/My-VEnZo/365-Connect/releases/latest"><img src="https://img.shields.io/github/v/release/My-VEnZo/365-Connect?style=flat-square&color=CBF24B&labelColor=15170B&label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Android%20%C2%B7%20Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-CBF24B?style=flat-square&labelColor=15170B" alt="Android, Linux, Windows, macOS">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-CBF24B?style=flat-square&labelColor=15170B" alt="AGPL-3.0"></a>
 </p>
 
-## Engines
+---
 
-| Engine | Carries |
+## What it is
+
+365 Connect connects you to a server you already have. It speaks two protocols only:
+
+| Protocol | How it works | What you give it |
+|---|---|---|
+| **OpenVPN** | The sing-box OpenVPN endpoint, inside a real `VpnService` tunnel | A `.ovpn` file, or the fields of one |
+| **OpenConnect** | The OpenConnect library through its JNI wrapper | Server, gateway group, user and password, or a certificate |
+
+Nothing else is in the app: no subscription links, no share links, no proxy
+protocols, no donation page, no advertising channel.
+
+## Platforms
+
+| System | Packages |
 |---|---|
-| Xray | VLESS with Reality, Vision and XHTTP, VMess, Trojan, Shadowsocks, Hysteria2, WireGuard, AmneziaWG |
-| sing-box | TUIC, Naive, AnyTLS, ShadowTLS, OpenVPN `.ovpn` files, and plain sing-box JSON |
-| Psiphon | Psiphon's own network; no server of yours needed |
-| Tor | obfs4, Snowflake and Conjure bridges |
-| DNS tunnels | DNSTT, VayDNS and MasterDNS, over UDP, TCP, DoT or DoH |
-| OpenConnect | Cisco AnyConnect and compatible gateways |
-| IKEv2 | the IPsec client built into Android |
-| SSH | on its own, or through any of the above |
+| Android 8.0+ | APK for `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`; one AAB for stores |
+| Linux x86_64 | `.deb` installer and a portable `.tar.gz` |
+| Windows x64 / ARM64 | `.msi` installer and portable `.zip`, built with `:desktop:packageMsi` |
+| macOS Apple Silicon / Intel | `.dmg`, built with `:desktop:packageDmg` |
 
-Android has all of them. Linux, Windows and macOS carry Xray, sing-box, the DNS tunnels and SSH.
+All packages carry the same version number and come from the same source. The Windows and
+macOS installers are built on those systems, because `jpackage` cannot make them on Linux.
 
 ## Features
 
-- Imports share links, subscriptions, Xray and sing-box JSON, `.ovpn`, Amnezia `vpn://` and QR codes
-- Auto-select keeps the tunnel on the fastest server and fails over on its own
-- Chains in both directions, for example Xray over Tor or Tor over Xray
-- Per-app routing, a geoip/geosite rule editor, and SNI spoofing on rooted devices
-- Vault: share a config as a `.zsx` file that connects without showing it, with an optional password and expiry date
-- Speed test, MTU finder, DNS resolver scanner and a live log
-- Material 3 Expressive, light and dark, in English, Persian, Russian and Chinese
+- Add a server by importing a `.ovpn` file, or by filling in an OpenConnect profile.
+- Server templates: save a profile once, reuse it many times.
+- Auto-connect on start, and auto-reconnect after a network change.
+- Kill switch: no traffic leaves the device if the tunnel drops.
+- Per-app routing on Android, DNS override, IPv4/IPv6 switch.
+- Live download and upload speed in the app, in the notification, and in the
+  status bar chip.
+- Material 3 design in light and dark, in English, Persian (RTL), Spanish,
+  Russian and Chinese.
 
 ## Download
 
-**Android:** [Google Play](https://play.google.com/store/apps/details?id=com.zedsecure.vpn), or the
-APK for your device from [Releases](https://github.com/CluvexStudio/ZedSecure/releases/latest)
-(`arm64-v8a` for almost every phone, `armeabi-v7a` for older ones, `x86` and `x86_64` for Intel tablets,
-Chromebooks and emulators).
+Take the file for your system from
+[Releases](https://github.com/My-VEnZo/365-Connect/releases/latest).
 
-**Linux:** `.deb`, `.rpm`, `.AppImage` or `.tar.gz` for x86_64 or ARM64 from Releases. On Arch Linux, the community
-package [`zedsecure-bin`](https://aur.archlinux.org/packages/zedsecure-bin) is in the AUR:
-`yay -S zedsecure-bin`. On NixOS, `nix run github:CluvexStudio/ZedSecure`.
+**Android:** `365-Connect-<version>-arm64-v8a.apk` fits almost every phone.
+Use `armeabi-v7a` for older 32-bit phones, `x86_64` for emulators and Intel
+tablets. The `.aab` is for the Play Store.
 
-**Windows:** the `.msi` installer, or the portable `.zip`, for x64 or ARM64.
+**Linux:** `sudo apt install ./365-Connect-<version>-x86_64.deb`, or unpack the
+`.tar.gz` and run `365Connect/bin/365Connect`.
 
-**macOS:** the `.dmg` for Apple Silicon or for Intel. The app is not notarized, so open it the
-first time with right-click, then Open.
+**Windows:** run the `.msi`, or unpack the `.zip` and start `365Connect.exe`.
 
-## Building
+**macOS:** open the `.dmg` and drag the app to Applications. The build is not
+notarized, so the first start needs right-click, then Open.
+
+## Build from source
+
+Needs JDK 17 and the Android SDK (platform 35, build-tools 35.0.0).
 
 ```sh
-./tools/get-cores.sh android     # or linux, linux-arm64, windows, windows-arm64, macos-arm64, macos-x86_64
-./gradlew :app:assembleRelease   # four APKs, one per ABI
-./gradlew :desktop:packageDeb    # or packageRpm, packageMsi, packageDmg
+./tools/get-cores.sh android      # native cores for the APK
+./gradlew :app:assembleRelease    # one APK per ABI
+
+./tools/get-cores.sh linux        # native cores for the desktop app
+./gradlew :desktop:packageDeb     # also packageRpm, packageMsi, packageDmg
 ```
 
-Every engine is built in [ZedSecure-Cores](https://github.com/CluvexStudio/ZedSecure-Cores), one
-workflow per engine, from the forks and exact commits in its `pins.txt`. [`tools/cores.txt`](tools/cores.txt)
-names the build each release takes. Pushing a `v*` tag builds Android and every desktop system in CI
-and puts them all in one release; Android and desktop share one version.
+`local.properties` must point at the SDK:
 
-## Credits
+```properties
+sdk.dir=/path/to/android-sdk
+```
 
-The DNSTT and VayDNS modes of the DNS tunnel are built with the
-[VayDNS](https://github.com/net2share/vaydns) library, a fork of [dnstt](https://www.bamsoftware.com/software/dnstt/). The MasterDNS mode is a separate engine, credited below.
+## Status of this build
 
-The main ideas of the tunnel come from [SlipNet](https://github.com/anonvector/SlipNet) by anonvector: DNS over plain TCP (VayDNS does not have this by itself), the fan-out and round-robin resolver modes with spread count, the DNS pool that picks the fastest resolvers on each connect, the global resolver override and prevent-DNS-fallback settings, and the design and text of the DNS and SSH settings.
+The app compiles for Android, Linux, Windows and macOS, and the release APKs are
+signed and checked with `apksigner` and `aapt2`. **No tunnel was opened against a
+real server in the build environment**, because no device and no OpenVPN or
+OpenConnect server were available there. Test a connection on your own device
+before you rely on it.
 
-Versions before 3.0.9 used SlipNet's own engine, including its TCP transport, inside the core. Since 3.0.9, the engine is `zeddns`, written for this app. It has the same features, but with its own code.
+## Security
 
-ZedSecure also stands on [Xray-core](https://github.com/XTLS/Xray-core), [sing-box](https://github.com/SagerNet/sing-box), [Psiphon](https://github.com/Psiphon-Labs/psiphon-tunnel-core), [Tor](https://www.torproject.org/), [MasterDnsVPN](https://github.com/masterking32/MasterDnsVPN), [AmneziaWG](https://github.com/amnezia-vpn/amneziawg-go), [OpenConnect](https://www.infradead.org/openconnect/), [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel), and [zeptun](https://github.com/Noisemux/zeptun). Their licences are in [NOTICE](NOTICE).
+- Profiles and passwords are stored with a Keystore AES-256-GCM key.
+- Backups use PBKDF2-HMAC-SHA256 (120 000 rounds) and AES-GCM.
+- Credentials never reach the log.
+- The local SOCKS inbound that carries the OpenVPN tunnel listens on
+  `127.0.0.1` only, on a random port, and closes with the tunnel.
 
 ## License
 
-[AGPL-3.0](LICENSE). The core also links sing-box, Psiphon and sing-openvpn, which are GPL-3.0;
-section 13 of GPL-3.0 allows combining them with AGPL-3.0 code, and each keeps its own licence.
+[AGPL-3.0](LICENSE). 365 Connect is a fork of
+[ZedSecure](https://github.com/CluvexStudio/ZedSecure) by Cluvex Studio, and it
+keeps the upstream licence and notices. It also links sing-box, which is
+GPL-3.0; section 13 of GPL-3.0 allows that combination with AGPL-3.0 code.
+See [NOTICE](NOTICE) for every component and its licence.
+
+The full source of every release stays in this repository.

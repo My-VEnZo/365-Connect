@@ -1,13 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="276"
-    android:viewportHeight="256">
-    <group
-        android:translateX="-118"
-        android:translateY="-128">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M180,140 L382,140 L191,316 L332,316 L382,372 L130,372 L130,290 L232,196 L130,196 Z" />
-    </group>
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M143.04 218.08 L147.07 236.38 L42.45 236.38 L51.08 275.62 L137.39 275.62 L141.42 293.92 L44.65 293.92 L52.13 327.92 L148.90 327.92 L182.90 327.92 L175.42 293.92 L171.39 275.62 L189.70 275.62 L182.22 241.62 L182.22 241.62 L169.56 184.08 L151.25 184.08 L135.56 184.08 L20.48 184.08 L27.96 218.08 Z M198.96 293.92 L206.44 327.92 L240.44 327.92 L303.21 327.92 L337.21 327.92 L325.13 273.00 L317.65 239.00 L283.65 239.00 L220.87 239.00 L216.27 218.08 L313.04 218.08 L305.56 184.08 L208.79 184.08 L174.79 184.08 L186.87 239.00 L187.24 240.67 Z M295.73 293.92 L232.96 293.92 L228.35 273.00 L291.13 273.00 Z M382.67 273.00 L445.44 273.00 L450.04 293.92 L353.27 293.92 L360.75 327.92 L457.52 327.92 L491.52 327.92 L484.04 293.92 L471.96 239.00 L437.96 239.00 L375.19 239.00 L370.58 218.08 L467.35 218.08 L459.87 184.08 L363.10 184.08 L329.10 184.08 L336.58 218.08 L348.66 273.00 Z" />
 </vector>

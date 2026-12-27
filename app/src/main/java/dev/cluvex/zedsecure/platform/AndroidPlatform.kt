@@ -172,7 +172,7 @@ class AndroidPlatform(
 
     override fun copyToClipboard(text: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("ZedSecure", text))
+        cm.setPrimaryClip(ClipData.newPlainText("365 Connect", text))
     }
 
     override fun readClipboard(): String? {

@@ -91,24 +91,24 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage, TargetFormat.Msi, TargetFormat.Dmg)
             modules("java.net.http", "jdk.localedata")
-            packageName = "ZedSecure"
+            packageName = "365Connect"
             packageVersion = zedVersion
-            description = "ZedSecure VPN client"
-            vendor = "Cluvex Studio"
+            description = "365 Connect VPN client"
+            vendor = "365 Connect"
             linux {
-                iconFile.set(project.file("icons/zedsecure.png"))
-                packageName = "zedsecure"
+                iconFile.set(project.file("icons/365connect.png"))
+                packageName = "connect365"
                 menuGroup = "Network"
                 shortcut = true
             }
             windows {
-                iconFile.set(project.file("icons/zedsecure.ico"))
-                menuGroup = "ZedSecure"
+                iconFile.set(project.file("icons/365connect.ico"))
+                menuGroup = "365 Connect"
                 shortcut = true
             }
             macOS {
-                iconFile.set(project.file("icons/zedsecure.icns"))
-                bundleID = "dev.cluvex.zedsecure"
+                iconFile.set(project.file("icons/365connect.icns"))
+                bundleID = "com.connect365.vpn"
                 minimumSystemVersion = "12.0"
             }
         }

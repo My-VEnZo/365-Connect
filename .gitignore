@@ -62,3 +62,4 @@ __pycache__/
 /ios/ZedSecure.xcodeproj/
 /ios/Config/Local.xcconfig
 /ios/build/
+/dist/

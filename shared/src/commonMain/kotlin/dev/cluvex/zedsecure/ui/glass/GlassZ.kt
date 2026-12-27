@@ -51,10 +51,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.isRenderEffectSupported
 
-private const val ZX = 98.5f
-private const val ZY = 111f
-private const val ZW = 315f
-private const val ZH = 136.25f
+private const val ZX = 0.00f
+private const val ZY = 0.00f
+private const val ZW = 360.20f
+private const val ZH = 110.00f
 
 private val ZedPath: Path by lazy { PathParser().parsePathString(GlassIcons.ZedMark).toPath() }
 
