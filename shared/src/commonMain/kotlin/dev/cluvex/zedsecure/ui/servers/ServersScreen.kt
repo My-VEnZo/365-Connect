@@ -2731,15 +2731,7 @@ private fun AddServerSheet(
             }
 
             OptionGroup(Res.string.add_group_import)
-            Option(Res.drawable.ic_content_paste, Res.string.servers_add_clipboard, onPasteLink)
             Option(Res.drawable.ic_description, Res.string.servers_add_file, onImportFile)
-
-            if (LocalPlatform.current.supportsQrScan) {
-                Option(Res.drawable.ic_qr_code_2, Res.string.servers_add_scan_qr, onScanQr)
-            }
-            Option(Res.drawable.ic_add_link, Res.string.servers_add_scan_image, onScanQrImage)
-            Option(Res.drawable.ic_edit, Res.string.servers_add_manual, onManual)
-            Option(Res.drawable.ic_description, Res.string.servers_add_custom, onCustom)
 
             OptionGroup(Res.string.add_group_vpn)
             Option(Res.drawable.ic_lock, Res.string.openconnect_add_title, onOpenConnect)
@@ -2780,14 +2772,7 @@ private fun GlassAddServerSheet(
     ) {
         dev.cluvex.zedsecure.ui.glass.GlassFooter(stringResource(Res.string.add_free_hint), Modifier.padding(bottom = 4.dp))
         dev.cluvex.zedsecure.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_import)) {
-            dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_clipboard), ios.blue(false), icons.Clipboard, onPasteLink)
             dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_file), ios.teal(false), icons.Folder, onImportFile)
-            if (platform.supportsQrScan) {
-                dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_scan_qr), ios.gray(false), icons.QrFill, onScanQr)
-            }
-            dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_scan_image), ios.indigo(false), icons.Qr, onScanQrImage)
-            dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_manual), ios.orange(false), icons.Pencil, onManual)
-            dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_custom), ios.gray(false), icons.Code, onCustom)
         }
         dev.cluvex.zedsecure.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_vpn)) {
             dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.openconnect_add_title), ios.indigo(false), icons.LockShield, onOpenConnect)

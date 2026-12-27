@@ -1909,7 +1909,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
         val DEFAULT_UA = "v2rayNG/${AppInfo.versionName}"
 
-        val ALT_UA = "ZedSecure/${AppInfo.versionName}"
+        val ALT_UA = "365Connect/${AppInfo.versionName}"
 
         const val SING_BOX_UA = "SFA (sing-box 1.14.4; language en_US)"
 

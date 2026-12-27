@@ -28,7 +28,7 @@ import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val POLICY_URL = "https://cluvexstudio.github.io/ZedSecure-PrivacyPolicy/"
+private const val POLICY_URL = "https://github.com/My-VEnZo/365-Connect"
 
 @Composable
 fun PrivacyPage(

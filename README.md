@@ -1,14 +1,20 @@
 > **365 Connect** is a fork of ZedSecure 3.3.0, kept under AGPL-3.0.
-> Name, icon and in-app logo are changed. Only OpenVPN and OpenConnect (Cisco) protocols remain;
-> all other tunnels and the Telegram channel links are removed. Server templates stay.
-> Package id: `com.connect365.vpn`. Version: 1.0.0. All ABIs are built: arm64-v8a, armeabi-v7a, x86, x86_64.
+> Everything the user sees is rebranded: app name, launcher icon, in-app logo, the big home mark
+> (now the lime "365" word mark) and every text line. Only OpenVPN and OpenConnect (Cisco) remain.
+> The add-server sheet offers just two things: import a `.ovpn` file, or add an OpenConnect server.
+> The Telegram channel, the donation page and the subscription-link UI are removed. Server
+> templates stay. Android, Linux, Windows and macOS targets build from the same source.
+> Package id: `com.connect365.vpn`. Version: 1.1.0. ABIs: arm64-v8a, armeabi-v7a, x86, x86_64.
 > APK and AAB files are in [Releases](https://github.com/My-VEnZo/365-Connect/releases).
 > Upstream source: [CluvexStudio/ZedSecure](https://github.com/CluvexStudio/ZedSecure).
 >
 > **365 Connect** یک فورک از ZedSecure 3.3.0 است و AGPL-3.0 می‌ماند.
-> اسم، آیکون و لوگوی داخل برنامه عوض شده. فقط پروتکل OpenVPN و OpenConnect (Cisco) مانده؛
-> بقیه تونل‌ها و لینک کانال تلگرام حذف شده‌اند. تمپلیت‌های سرور می‌مانند.
-> شناسه پکیج: `com.connect365.vpn`. فایل‌های APK و AAB در بخش Releases هستند.
+> هر چیزی که کاربر می‌بیند عوض شده: اسم برنامه، آیکون، لوگوی داخل برنامه، علامت بزرگ صفحهٔ خانه
+> (حالا نشان «365» لیمویی است) و همهٔ متن‌ها. فقط OpenVPN و OpenConnect (Cisco) مانده.
+> در شیت «افزودن سرور» فقط دو کار هست: وارد کردن فایل `.ovpn` یا افزودن سرور OpenConnect.
+> کانال تلگرام، صفحهٔ حمایت مالی و بخش لینک سابسکریپشن حذف شده‌اند. تمپلیت‌های سرور می‌مانند.
+> اندروید، لینوکس، ویندوز و مک از همین سورس ساخته می‌شوند.
+> شناسه پکیج: `com.connect365.vpn`. ورژن 1.1.0. فایل‌های APK و AAB در بخش Releases هستند.
 
 <p align="center">
   <img src="app/branding/logo.png" width="104" alt="365 Connect">

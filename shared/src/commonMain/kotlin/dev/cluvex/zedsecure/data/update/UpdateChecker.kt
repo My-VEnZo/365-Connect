@@ -22,7 +22,7 @@ object PlayStore {
 enum class Distribution { PlayStore, GitHub, AppStore }
 
 object GitHubReleases {
-    const val REPO = "CluvexStudio/ZedSecure"
+    const val REPO = "My-VEnZo/365-Connect"
 
     const val PROJECT_URL = "https://github.com/$REPO"
 
@@ -92,7 +92,7 @@ object UpdateChecker {
             name to url
         }.toMap()
         val apk = if (abis.isEmpty()) null else {
-            (abis.map { "ZedSecure-$version-$it.apk" } + "ZedSecure-$version-universal.apk")
+            (abis.map { "365-Connect-$version-$it.apk" } + "365-Connect-$version-universal.apk")
                 .firstNotNullOfOrNull { assets[it] }
         }
         return UpdateInfo(

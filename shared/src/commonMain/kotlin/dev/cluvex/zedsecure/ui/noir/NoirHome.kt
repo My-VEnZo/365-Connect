@@ -547,7 +547,7 @@ private fun HomeMarkBadge(size: Dp) {
         drawRoundRect(accent, cornerRadius = CornerRadius(w * 0.24f))
         val s = w * 0.62f / 315f
         val dx = w / 2f - 256f * s
-        val dy = h / 2f - 256f * s
+        val dy = h / 2f - 179.1f * s
         withTransform({
             translate(dx, dy)
             scale(s, s, Offset.Zero)

@@ -54,7 +54,7 @@ import com.kyant.backdrop.isRenderEffectSupported
 private const val ZX = 98.5f
 private const val ZY = 111f
 private const val ZW = 315f
-private const val ZH = 290f
+private const val ZH = 136.25f
 
 private val ZedPath: Path by lazy { PathParser().parsePathString(GlassIcons.ZedMark).toPath() }
 
@@ -65,11 +65,12 @@ private val ZedLength: Float by lazy {
 }
 
 val GlassZShape = GenericShape { size, _ ->
-    val sx = size.width / ZW
-    val sy = size.height / ZH
+    val s = minOf(size.width / ZW, size.height / ZH)
+    val dx = (size.width - ZW * s) / 2f
+    val dy = (size.height - ZH * s) / 2f
     val src = ZedPath
-    addPath(src, Offset(-ZX, -ZY))
-    transform(scaleMatrix(sx, sy))
+    addPath(src, Offset(-ZX + dx / s, -ZY + dy / s))
+    transform(scaleMatrix(s, s))
 }
 
 private fun scaleMatrix(sx: Float, sy: Float): androidx.compose.ui.graphics.Matrix =
@@ -97,19 +98,19 @@ private data class ZLook(
 
 private fun zLook(phase: GlassZPhase, dark: Boolean, tint: Color): ZLook = when (phase) {
     GlassZPhase.On -> ZLook(
-        a = if (dark) Color(196, 140, 255).copy(alpha = 0.55f) else Color(190, 135, 255).copy(alpha = 0.8f),
-        b = if (dark) Color(255, 100, 180).copy(alpha = 0.24f) else Color(255, 105, 180).copy(alpha = 0.52f),
+        a = if (dark) Color(203, 242, 75).copy(alpha = 0.55f) else Color(190, 235, 80).copy(alpha = 0.8f),
+        b = if (dark) Color(120, 210, 60).copy(alpha = 0.24f) else Color(130, 215, 70).copy(alpha = 0.52f),
         hi = 1f,
         lo = 0.6f,
         shade = if (dark) 0.1f else 0.16f,
         spec = 0.6f,
-        rim = if (dark) Color.White.copy(alpha = 0.78f) else Color(120, 60, 180).copy(alpha = 0.42f),
-        shadow = if (dark) Color(180, 80, 230).copy(alpha = 0.26f) else Color(170, 70, 220).copy(alpha = 0.32f),
+        rim = if (dark) Color.White.copy(alpha = 0.78f) else Color(70, 120, 20).copy(alpha = 0.42f),
+        shadow = if (dark) Color(150, 225, 60).copy(alpha = 0.26f) else Color(120, 200, 50).copy(alpha = 0.32f),
         caust = 0.18f,
         shine = 0.85f,
-        glowA = Color(0xFFB06CFF),
-        glowB = Color(0xFFE05BE6),
-        glowC = Color(0xFFFF6FB5),
+        glowA = Color(0xFFCBF24B),
+        glowB = Color(0xFF7BD83A),
+        glowC = Color(0xFFB4F04F),
         glow = 1f,
     )
     GlassZPhase.Busy -> ZLook(
@@ -361,11 +362,12 @@ fun GlassZControl(
 }
 
 private inline fun DrawScope.inZ(origin: Offset, target: Size, block: DrawScope.() -> Unit) {
-    val sx = target.width / ZW
-    val sy = target.height / ZH
+    val s = minOf(target.width / ZW, target.height / ZH)
+    val dx = origin.x + (target.width - ZW * s) / 2f
+    val dy = origin.y + (target.height - ZH * s) / 2f
     withTransform({
-        translate(origin.x, origin.y)
-        scale(sx, sy, Offset.Zero)
+        translate(dx, dy)
+        scale(s, s, Offset.Zero)
         translate(-ZX, -ZY)
     }, block)
 }
@@ -434,6 +436,22 @@ fun GlassZMark(color: Color, modifier: Modifier = Modifier) {
             translate(-ZX, -ZY)
         }) {
             drawPath(ZedPath, color)
+        }
+    }
+}
+
+@Composable
+fun BrandWordMark(modifier: Modifier = Modifier, tint: Color = Color(0xFFCBF24B)) {
+    Canvas(modifier) {
+        val s = minOf(size.width / ZW, size.height / ZH)
+        val dx = (size.width - ZW * s) / 2f
+        val dy = (size.height - ZH * s) / 2f
+        withTransform({
+            translate(dx, dy)
+            scale(s, s, Offset.Zero)
+            translate(-ZX, -ZY)
+        }) {
+            drawPath(ZedPath, tint)
         }
     }
 }

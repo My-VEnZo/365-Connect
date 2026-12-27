@@ -388,14 +388,6 @@ private fun RootPage(
             reduceMotion = settings.reduceMotion,
         )
 
-        SettingsGroup(modifier = Modifier.tourTargetInPage(TourTargets.SETTINGS_SUPPORT)) {
-            SettingsBannerRow(
-                stringResource(Res.string.support_title),
-                stringResource(Res.string.support_subtitle),
-                art = SettingsArts.Support,
-            ) { onOpen(SettingsPage.Support) }
-        }
-
         SettingsGroup(
             stringResource(Res.string.settings_group_personal),
             modifier = Modifier.tourTargetInPage(TourTargets.SETTINGS_LOOK),
@@ -663,7 +655,6 @@ private fun GlassRoot(
             if (onOpenVault != null) add(GlassEntry(stringResource(Res.string.nav_locked), null, SettingsArts.Vault, emptyList()) { onOpenVault() })
         },
         listOf(
-            GlassEntry(stringResource(Res.string.support_title), null, SettingsArts.Support, listOf(stringResource(Res.string.support_subtitle))) { onOpen(SettingsPage.Support) },
             GlassEntry(
                 stringResource(Res.string.update_check_title),
                 if (checking) stringResource(Res.string.update_checking) else null,
@@ -1051,13 +1042,6 @@ private fun BentoRoot(
             art = SettingsArts.Assets,
             keywords = listOf(stringResource(Res.string.title_pref_geo_files_source)),
         ) { onOpen(SettingsPage.Assets) })
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "support",
-            title = stringResource(Res.string.support_title),
-            summary = stringResource(Res.string.support_subtitle),
-            art = SettingsArts.Support,
-            tourKey = TourTargets.SETTINGS_SUPPORT,
-        ) { onOpen(SettingsPage.Support) })
         if (hasAi) {
             add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
                 key = "ai",

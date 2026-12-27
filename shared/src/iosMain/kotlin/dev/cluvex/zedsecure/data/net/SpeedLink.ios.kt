@@ -43,7 +43,7 @@ private class IosSpeedLink(private val host: String) : SpeedLink {
         onBytes: (Long) -> Boolean,
     ): SpeedResponse {
         val headers = buildMap {
-            put("User-Agent", "ZedSecure-SpeedTest")
+            put("User-Agent", "365Connect-SpeedTest")
             put("Accept", "*/*")
             put("Accept-Encoding", "identity")
             put("Origin", "https://$host")

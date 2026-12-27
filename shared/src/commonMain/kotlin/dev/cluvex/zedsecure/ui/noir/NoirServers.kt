@@ -897,14 +897,9 @@ fun NoirServersAddSheet(
         ServersAddGroup(
             Res.string.add_group_import,
             free,
-            buildList {
-                add(NoirServersAddEntry(GlassIcons.Clipboard, Res.string.servers_add_clipboard, onPasteLink))
-                add(NoirServersAddEntry(GlassIcons.Folder, Res.string.servers_add_file, onImportFile))
-                if (platform.supportsQrScan) add(NoirServersAddEntry(GlassIcons.QrFill, Res.string.servers_add_scan_qr, onScanQr))
-                add(NoirServersAddEntry(GlassIcons.Qr, Res.string.servers_add_scan_image, onScanQrImage))
-                add(NoirServersAddEntry(GlassIcons.Pencil, Res.string.servers_add_manual, onManual))
-                add(NoirServersAddEntry(GlassIcons.Code, Res.string.servers_add_custom, onCustom))
-            },
+            listOf(
+                NoirServersAddEntry(GlassIcons.Folder, Res.string.servers_add_file, onImportFile),
+            ),
         )
         ServersAddGroup(
             Res.string.add_group_vpn,

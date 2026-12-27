@@ -32,7 +32,7 @@ internal actual suspend fun httpTimedTransfer(
     readTimeoutMs: Int,
 ): HttpTiming {
     val headers = buildMap {
-        put("User-Agent", "ZedSecure-SpeedTest")
+        put("User-Agent", "365Connect-SpeedTest")
         put("Accept-Encoding", "identity")
         if (upload) put("Content-Type", "application/octet-stream")
     }
