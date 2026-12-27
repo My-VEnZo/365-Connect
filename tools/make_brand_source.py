@@ -169,6 +169,21 @@ def main() -> None:
 
     (BRANDING / "mark.path").write_text(vector_data(ops, 1.0, 0.0, 0.0) + "\n")
 
+    banner_scale = 0.78
+    banner_dx = (320 - ZW * banner_scale) / 2
+    banner_dy = (180 - ZH * banner_scale) / 2
+    (RES / "drawable" / "tv_banner.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        '    android:width="320dp"\n'
+        '    android:height="180dp"\n'
+        '    android:viewportWidth="320"\n'
+        '    android:viewportHeight="180">\n'
+        '    <path android:fillColor="#CBF24B" android:pathData="M0,0h320v180h-320z" />\n'
+        f'    <path android:fillColor="#15170B" android:pathData="{vector_data(ops, banner_scale, banner_dx, banner_dy)}" />\n'
+        "</vector>\n"
+    )
+
     # Patch the shared vector constant.
     icons = ROOT / "shared/src/commonMain/kotlin/dev/cluvex/zedsecure/ui/glass/GlassIcons.kt"
     src = icons.read_text()
