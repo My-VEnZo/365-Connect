@@ -577,7 +577,7 @@ private fun Header(
                 HomeMarkBadge(30.dp)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    stringResource(Res.string.app_name),
+                    stringResource(Res.string.brand_short),
                     style = NoirType.title(20.sp),
                     color = c.text,
                     maxLines = 1,
@@ -1448,7 +1448,7 @@ private fun PassCard(
     val ipLabel = stringResource(Res.string.glass_ip_address)
     val ispLabel = stringResource(Res.string.info_isp)
     val sessionLabel = stringResource(Res.string.bento_connected_for)
-    val appName = stringResource(Res.string.app_name).uppercase()
+    val appName = stringResource(Res.string.brand_short).uppercase()
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
             modifier

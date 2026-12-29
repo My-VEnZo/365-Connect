@@ -973,7 +973,7 @@ private fun NoirCustomizeType(p: NoirPrefs, set: NoirCustomizeSet) {
     val c = Noir.colors
     NoirCustomizePanel {
         Text(
-            stringResource(Res.string.app_name),
+            stringResource(Res.string.brand_short),
             style = NoirType.hero(40.sp),
             color = c.text,
             maxLines = 1,

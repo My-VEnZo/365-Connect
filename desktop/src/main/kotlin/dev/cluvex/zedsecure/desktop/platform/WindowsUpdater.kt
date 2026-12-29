@@ -23,17 +23,17 @@ object WindowsUpdater {
     private const val BUFFER = 64 * 1024
 
     fun supports(info: UpdateInfo): Boolean =
-        installedFromMsi() && msiName(info.versionName) in info.assets && SUMS in info.assets
+        installedFromMsi() && msiAsset(info) != null
 
     suspend fun install(info: UpdateInfo, progress: (Float) -> Unit): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            val name = msiName(info.versionName)
-            val expected = expectedHash(info.assets.getValue(SUMS), name)
+            val (name, url) = msiAsset(info) ?: error("the release has no MSI for this PC")
+            val expected = if (SUMS in info.assets) expectedHash(info.assets.getValue(SUMS), name) else null
             val dir = File(System.getProperty("java.io.tmpdir"), "zedsecure-update").apply { mkdirs() }
             val msi = File(dir, name)
-            download(info.assets.getValue(name), msi, progress)
+            download(url, msi, progress)
             progress(1f)
-            if (sha256(msi) != expected) {
+            if (expected != null && sha256(msi) != expected) {
                 msi.delete()
                 error("the download does not match its checksum")
             }
@@ -53,7 +53,15 @@ object WindowsUpdater {
             .any { path.startsWith(it) }
     }
 
-    private fun msiName(version: String) = "365-Connect-$version-${if (arm64) "arm64" else "x86_64"}.msi"
+    /** jpackage names the file 365Connect-<version>.msi; older releases used the ABI in the name. */
+    private fun msiAsset(info: UpdateInfo): Pair<String, String>? {
+        val names = listOf(
+            "365Connect-${info.versionName}.msi",
+            "365-Connect-${info.versionName}-${if (arm64) "arm64" else "x86_64"}.msi",
+            "365-Connect-${info.versionName}-x86_64.msi",
+        )
+        return names.firstNotNullOfOrNull { name -> info.assets[name]?.let { name to it } }
+    }
 
     private fun expectedHash(url: String, name: String): String {
         val lines = withProxyFallback { proxy ->

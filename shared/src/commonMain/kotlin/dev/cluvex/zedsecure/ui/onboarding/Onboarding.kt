@@ -336,7 +336,7 @@ private fun WelcomeStep(settings: AppSettings, onLanguage: (AppLanguage) -> Unit
             ) {
                 Icon(painterResource(Res.drawable.brand_logo), contentDescription = null, tint = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.size(34.dp))
             }
-            Text(stringResource(Res.string.app_name), style = BentoType.title(40.sp), color = c.onStage)
+            Text(stringResource(Res.string.brand_short), style = BentoType.title(40.sp), color = c.onStage)
             Text(stringResource(Res.string.onb_welcome_body), style = BentoType.body().copy(fontSize = 15.sp, lineHeight = 22.sp), color = c.onStage.copy(alpha = 0.88f))
         }
         BentoCaption(stringResource(Res.string.onb_lang_title))

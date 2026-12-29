@@ -377,6 +377,71 @@ class AndroidPlatform(
 
     override val deviceAbis: List<String> get() = android.os.Build.SUPPORTED_ABIS.toList()
 
+    override fun canInstallUpdate(info: dev.cluvex.zedsecure.data.update.UpdateInfo): Boolean =
+        distribution == Distribution.GitHub &&
+            info.downloadUrl?.endsWith(".apk", ignoreCase = true) == true
+
+    override suspend fun installUpdate(
+        info: dev.cluvex.zedsecure.data.update.UpdateInfo,
+        progress: (Float) -> Unit,
+    ): Result<Unit> = withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            val url = info.downloadUrl ?: error("the release has no APK link")
+            val dir = java.io.File(context.cacheDir, "update").apply { mkdirs() }
+            dir.listFiles()?.forEach { it.delete() }
+            val apk = java.io.File(dir, "365-connect-${info.versionName}.apk")
+            val part = java.io.File(dir, "${apk.name}.part")
+            val connection = (java.net.URI(url).toURL().openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 20_000
+                readTimeout = 60_000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "365 Connect")
+            }
+            try {
+                if (connection.responseCode !in 200..299) error("HTTP ${connection.responseCode}")
+                val total = connection.contentLengthLong
+                connection.inputStream.use { input ->
+                    part.outputStream().use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        var done = 0L
+                        var reported = -1
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            output.write(buffer, 0, read)
+                            done += read
+                            if (total > 0) {
+                                val percent = (done * 100 / total).toInt()
+                                if (percent != reported) {
+                                    reported = percent
+                                    progress(done.toFloat() / total)
+                                }
+                            }
+                        }
+                    }
+                }
+            } finally {
+                connection.disconnect()
+            }
+            if (totalSize(part) == 0L) error("the download is empty")
+            apk.delete()
+            if (!part.renameTo(apk)) error("could not keep the download")
+            progress(1f)
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                apk,
+            )
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        }
+    }
+
+    private fun totalSize(file: java.io.File): Long = file.length()
+
     @Suppress("DEPRECATION")
     private fun signingCertSha256(): String? = runCatching {
         val pm = context.packageManager

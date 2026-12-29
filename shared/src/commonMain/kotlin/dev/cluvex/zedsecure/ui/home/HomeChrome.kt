@@ -101,7 +101,7 @@ internal fun PortalTopBar(
         StatusPill(state, animate)
         Spacer(Modifier.weight(1f))
         Text(
-            text = stringResource(Res.string.app_name),
+            text = stringResource(Res.string.brand_short),
             style = MaterialTheme.typography.titleMediumEmphasized,
             color = cs.onSurface,
             maxLines = 1,

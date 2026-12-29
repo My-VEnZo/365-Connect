@@ -74,7 +74,7 @@ import dev.cluvex.zedsecure.domain.model.ConnectionState
 import dev.cluvex.zedsecure.platform.fmt
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.action_retry
-import dev.cluvex.zedsecure.shared.resources.app_name
+import dev.cluvex.zedsecure.shared.resources.brand_short
 import dev.cluvex.zedsecure.shared.resources.bento_connected_for
 import dev.cluvex.zedsecure.shared.resources.bento_current_server
 import dev.cluvex.zedsecure.shared.resources.bento_data_session
@@ -189,7 +189,7 @@ internal fun BentoHome(
                 verticalArrangement = Arrangement.spacedBy(BentoMetrics.gap() + 2.dp),
             ) {
                 BentoTopBar(
-                    title = stringResource(Res.string.app_name),
+                    title = stringResource(Res.string.brand_short),
                     onTitleClick = {
                         val now = dev.cluvex.zedsecure.platform.currentTimeMillis()
                         titleTaps = if (now - titleLast < TAP_WINDOW_MS) titleTaps + 1 else 1

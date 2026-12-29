@@ -12,6 +12,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import org.jetbrains.compose.resources.painterResource
 import dev.cluvex.zedsecure.shared.resources.Res
@@ -249,15 +250,17 @@ fun GlassZControl(
                     spotColor = ringColor.copy(alpha = 0.55f),
                 )
                 .clip(tileShape)
+                .background(if (c.dark) Color(0xFF15171B) else Color(0xFFF4F5F7))
                 .border(3.dp, ringColor, tileShape)
                 .padding(7.dp),
             contentAlignment = Alignment.Center,
         ) {
+            // The button shows the 365 mark itself (mark.png), not the square logo.
             Image(
-                painter = painterResource(Res.drawable.brand_logo),
+                painter = painterResource(Res.drawable.brand_mark),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(width * 0.16f)),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(horizontal = width * 0.06f),
             )
         }
     }

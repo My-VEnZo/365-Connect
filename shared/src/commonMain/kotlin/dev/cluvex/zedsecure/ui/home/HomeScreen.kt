@@ -876,7 +876,7 @@ private fun BrandHeader(
             }
         }
         Text(
-            text = stringResource(Res.string.app_name),
+            text = stringResource(Res.string.brand_short),
 
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
