@@ -1,0 +1,12 @@
+{
+  "version": "1.3.4",
+  "notes": "### What's new\n\n- ✅ Update check now works when GitHub API is blocked: the app uses a mirror.\n- ✅ New universal Android APK for every phone and ROM.\n- ✅ The old colour UI is removed from the design picker.\n- ❌ Android 8 install still failed in our test; use the universal APK.",
+  "page": "https://github.com/My-VEnZo/365-Connect/releases/latest",
+  "assets": {
+    "365-Connect-1.3.4-arm64-v8a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-arm64-v8a.apk",
+    "365-Connect-1.3.4-armeabi-v7a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-armeabi-v7a.apk",
+    "365-Connect-1.3.4-x86.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-x86.apk",
+    "365-Connect-1.3.4-x86_64.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-x86_64.apk",
+    "365-Connect-1.3.4-universal.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-universal.apk"
+  }
+}

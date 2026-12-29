@@ -52,7 +52,7 @@ class SettingsRepository(context: Context) {
         if (!prefs.getBoolean(KEY_BENTO_INTRO, false)) {
             val edit = prefs.edit()
             val stored = prefs.getString("app_design", null)
-            if (stored == null || stored == "Pixel" || stored == "Portal") edit.putString("app_design", AppDesign.Bento.name)
+            if (stored == null || stored == "Pixel" || stored == "Portal" || stored == "Old") edit.putString("app_design", AppDesign.Bento.name)
             edit.putBoolean(KEY_BENTO_INTRO, true).apply()
         }
         return AppSettings(

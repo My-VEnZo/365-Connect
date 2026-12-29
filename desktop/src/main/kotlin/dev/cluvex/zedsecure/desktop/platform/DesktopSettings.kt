@@ -56,7 +56,7 @@ class DesktopSettings(private val store: KeyValueStore) {
             stored
         }
         if (current != null && store.getString(DESIGN_KEY) != DESIGN_VERSION) {
-            val moved = if (current.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Pixel || designWasPortal(raw)) {
+            val moved = if (current.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Pixel || current.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Old || designWasPortal(raw)) {
                 current.copy(appDesign = dev.cluvex.zedsecure.domain.model.AppDesign.Bento)
             } else {
                 current

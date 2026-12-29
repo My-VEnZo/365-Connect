@@ -29,6 +29,12 @@ object GitHubReleases {
     const val LATEST_URL = "$PROJECT_URL/releases/latest"
 
     const val LATEST_API = "https://api.github.com/repos/$REPO/releases/latest"
+
+    const val MANIFEST_RAW = "https://raw.githubusercontent.com/$REPO/main/docs/update.json"
+
+    const val MANIFEST_JSDELIVR = "https://cdn.jsdelivr.net/gh/$REPO@main/docs/update.json"
+
+    val MIRRORS = listOf(MANIFEST_RAW, MANIFEST_JSDELIVR)
 }
 
 data class UpdateInfo(
@@ -60,7 +66,53 @@ object UpdateChecker {
         Distribution.AppStore -> null
     }
 
-    private suspend fun fetchFromGitHub(abis: List<String>, socksPort: Int?): UpdateInfo? = runCatching {
+    private suspend fun fetchFromGitHub(abis: List<String>, socksPort: Int?): UpdateInfo? {
+        fetchFromGitHubApi(abis, socksPort)?.let { return it }
+        for (mirror in GitHubReleases.MIRRORS) {
+            fetchFromManifest(mirror, abis, socksPort)?.let { return it }
+        }
+        return null
+    }
+
+    private suspend fun fetchFromManifest(url: String, abis: List<String>, socksPort: Int?): UpdateInfo? = runCatching {
+        val response = httpJson(
+            method = "GET",
+            url = url,
+            headers = mapOf(
+                "Accept" to "application/json",
+                "User-Agent" to AppInfo.userAgent,
+            ),
+            body = null,
+            connectTimeoutMs = 12_000,
+            readTimeoutMs = 15_000,
+            socksPort = socksPort,
+        )
+        if (response.code !in 200..299) return@runCatching null
+        parseManifest(response.body, abis)
+    }.getOrNull()
+
+    fun parseManifest(body: String, abis: List<String>): UpdateInfo? {
+        val root = releaseJson.parseToJsonElement(body) as? JsonObject ?: return null
+        fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val tag = root.text("version") ?: return null
+        val version = Regex("""\d+(?:\.\d+)+""").find(tag)?.value ?: return null
+        val assets = (root["assets"] as? JsonObject).orEmpty().mapNotNull { (name, value) ->
+            val url = (value as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return@mapNotNull null
+            name to url
+        }.toMap()
+        val apk = if (abis.isEmpty()) null else {
+            (abis.map { "365-Connect-$version-$it.apk" } + "365-Connect-$version-universal.apk")
+                .firstNotNullOfOrNull { assets[it] }
+        }
+        return UpdateInfo(
+            versionName = version,
+            releaseNotes = releaseNotesFrom(root.text("notes").orEmpty()),
+            downloadUrl = apk ?: root.text("page") ?: GitHubReleases.LATEST_URL,
+            assets = assets,
+        )
+    }
+
+    private suspend fun fetchFromGitHubApi(abis: List<String>, socksPort: Int?): UpdateInfo? = runCatching {
         val response = httpJson(
             method = "GET",
             url = GitHubReleases.LATEST_API,
