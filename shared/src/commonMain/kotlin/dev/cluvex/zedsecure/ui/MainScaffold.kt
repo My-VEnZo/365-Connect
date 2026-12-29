@@ -165,10 +165,10 @@ fun MainScaffold(
     val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
     val profiles by configRepository.profiles.collectAsStateWithLifecycle()
-    val subscriptions by configRepository.subscriptions.collectAsStateWithLifecycle()
+    val groups by configRepository.groups.collectAsStateWithLifecycle()
     val activeId by configRepository.activeId.collectAsStateWithLifecycle()
 
-    val activeProfile = androidx.compose.runtime.remember(profiles, subscriptions, activeId) {
+    val activeProfile = androidx.compose.runtime.remember(profiles, groups, activeId) {
         activeId?.let { configRepository.profile(it) }
     }
     val autoSession by dev.cluvex.zedsecure.core.AutoSelect.session.collectAsStateWithLifecycle()
@@ -245,8 +245,8 @@ fun MainScaffold(
     val groupTargets = listOf(
         dev.cluvex.zedsecure.domain.config.AutoSelectIds.ALL to
             stringResource(Res.string.auto_title_for, stringResource(Res.string.auto_group_all)),
-    ) + subscriptions.map { sub ->
-        dev.cluvex.zedsecure.domain.config.AutoSelectIds.of(sub.id) to stringResource(Res.string.auto_title_for, sub.name)
+    ) + groups.map { group ->
+        dev.cluvex.zedsecure.domain.config.AutoSelectIds.of(group.id) to stringResource(Res.string.auto_title_for, group.name)
     }
 
     val glassChrome = if (glass) dev.cluvex.zedsecure.ui.glass.rememberGlassChrome() else null
@@ -392,9 +392,6 @@ fun MainScaffold(
                                 ?.engineLabel
                                 ?: p.engineLabel,
                             locked = p.isLocked,
-                            subscription = p.subscriptionId.ifBlank { p.autoSelectSettings()?.subscriptionId.orEmpty() }
-                                .takeIf { it.isNotBlank() }
-                                ?.let { id -> subscriptions.firstOrNull { it.id == id } },
                         )
                     },
                     bentoPicks = androidx.compose.runtime.remember(profiles, activeId, settings.detectServerLocation) {
@@ -444,9 +441,6 @@ fun MainScaffold(
                     confirmRemove = settings.confirmRemove,
                     realPingConcurrency = settings.realPingConcurrency,
                     delayTestUrl = settings.delayTestUrl,
-                    autoTestAfterUpdate = settings.autoTestAfterUpdate,
-                    autoRemoveInvalidAfterTest = settings.autoRemoveInvalidAfterTest,
-                    autoSortAfterTest = settings.autoSortAfterTest,
                     personalization = settings.toPersonalization(),
                     reduceMotion = settings.reduceMotion,
                     onServerActivated = {
@@ -463,7 +457,6 @@ fun MainScaffold(
                     onImportRequested = onImportZsx,
                     onActiveChanged = onActiveServerChanged,
                 )
-                TopDestination.Subscriptions -> dev.cluvex.zedsecure.ui.navigation.SubscriptionsTabPage(configRepository, innerPadding)
                 TopDestination.Logs -> dev.cluvex.zedsecure.ui.navigation.LogsTabPage(innerPadding)
                 TopDestination.SpeedTest -> dev.cluvex.zedsecure.ui.components.ProvidePageBack(null) {
                     dev.cluvex.zedsecure.ui.speedtest.SpeedTestScreen(

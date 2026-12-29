@@ -14,7 +14,6 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         val container = (context.applicationContext as ZedSecureApp).container
         val settings = container.settingsRepository.settings.value
-        SubscriptionUpdateScheduler.sync(context, settings, container.configRepository.subscriptions.value)
 
         if (!settings.autoConnectOnBoot) return
         val active = container.configRepository.activeProfile() ?: return

@@ -31,8 +31,8 @@ object AiTools {
         ),
         AiTool(
             "list_servers",
-            "The saved servers: id, display name, protocol, address, port and which subscription " +
-                "group each belongs to. The id is what every other server tool takes. Keys and " +
+            "The saved servers: id, display name, protocol, address, port and which group " +
+                "each belongs to. The id is what every other server tool takes. Keys and " +
                 "passwords are never included.",
             OBJ,
         ),
@@ -150,7 +150,7 @@ object AiTools {
         AiTool(
             "import_config",
             "Imports a config the user pasted: a share link (vless://, vmess://, trojan://, ss://, " +
-                "wireguard, vpn:// …), a subscription URL, or the text of a .conf/.ovpn/JSON file. " +
+                "wireguard, vpn:// …), or the text of a .conf/.ovpn/JSON file. " +
                 "Adds servers; it never replaces the ones already saved.",
             obj("text" to str("The link, URL or file text to import."), required = listOf("text")),
         ),
@@ -173,7 +173,7 @@ object AiTools {
         AiTool(
             "delete_server",
             "Permanently removes one saved server. There is no undo, and a server the user imported " +
-                "from a paid subscription cannot be recovered from this app. Ask first, every time, " +
+                "and deleted cannot be recovered from this app. Ask first, every time, " +
                 "even when the user's earlier message seemed to ask for it.",
             obj("id" to str("A server id from list_servers."), required = listOf("id")),
             destructive = true,

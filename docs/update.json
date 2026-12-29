@@ -1,12 +1,12 @@
 {
-  "version": "1.3.4",
-  "notes": "### What's new\n\n- ✅ Update check now works when GitHub API is blocked: the app uses a mirror.\n- ✅ New universal Android APK for every phone and ROM.\n- ✅ The old colour UI is removed from the design picker.\n- ❌ Android 8 install still failed in our test; use the universal APK.",
+  "version": "1.3.5",
+  "notes": "### What's new\n\n- ✅ All subscription-link features are removed: no subscription tab, no subscription URL import, no auto-update, no quota cards.\n- ✅ WireGuard is back: use the new Add WireGuard button to import a .conf file or enter the keys and address by hand.\n- ✅ The Subscriptions tab is now Groups: only your own groups remain.\n- ✅ Update check works now that the GitHub repository is public.\n- ✅ New universal APK for every phone and ROM.",
   "page": "https://github.com/My-VEnZo/365-Connect/releases/latest",
   "assets": {
-    "365-Connect-1.3.4-arm64-v8a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-arm64-v8a.apk",
-    "365-Connect-1.3.4-armeabi-v7a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-armeabi-v7a.apk",
-    "365-Connect-1.3.4-x86.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-x86.apk",
-    "365-Connect-1.3.4-x86_64.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-x86_64.apk",
-    "365-Connect-1.3.4-universal.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.4/365-Connect-1.3.4-universal.apk"
+    "365-Connect-1.3.5-arm64-v8a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-arm64-v8a.apk",
+    "365-Connect-1.3.5-armeabi-v7a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-armeabi-v7a.apk",
+    "365-Connect-1.3.5-x86.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-x86.apk",
+    "365-Connect-1.3.5-x86_64.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-x86_64.apk",
+    "365-Connect-1.3.5-universal.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-universal.apk"
   }
 }

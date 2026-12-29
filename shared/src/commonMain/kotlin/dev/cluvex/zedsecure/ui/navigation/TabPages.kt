@@ -11,33 +11,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.cluvex.zedsecure.data.config.ConfigRepository
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.logs_title
-import dev.cluvex.zedsecure.shared.resources.subs_title
 import dev.cluvex.zedsecure.ui.home.LogPanel
-import dev.cluvex.zedsecure.ui.servers.SubscriptionsPanel
 import dev.cluvex.zedsecure.ui.settings.SettingsArts
 import dev.cluvex.zedsecure.ui.settings.SettingsHeader
 import dev.cluvex.zedsecure.ui.settings.SettingsPageScaffold
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-fun SubscriptionsTabPage(repository: ConfigRepository, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
-    SettingsPageScaffold(
-        title = stringResource(Res.string.subs_title),
-        art = SettingsArts.Update,
-        contentPadding = contentPadding,
-        modifier = modifier,
-    ) {
-        SubscriptionsPanel(
-            repository = repository,
-            onImported = {},
-            showTitle = false,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        )
-    }
-}
 
 @Composable
 fun LogsTabPage(contentPadding: PaddingValues, modifier: Modifier = Modifier) {

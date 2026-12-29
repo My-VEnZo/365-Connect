@@ -44,12 +44,6 @@ fun rememberTourSteps(): List<TourStep> = listOf(
         destination = TourDestination.Servers,
     ),
     TourStep(
-        target = TourTargets.SERVERS_SUBS,
-        title = stringResource(Res.string.tour_subs_title),
-        body = stringResource(Res.string.tour_subs_body),
-        destination = TourDestination.Servers,
-    ),
-    TourStep(
         target = TourTargets.SERVERS_PING,
         title = stringResource(Res.string.tour_ping_title),
         body = stringResource(Res.string.tour_ping_body),

@@ -45,7 +45,7 @@ class AppAiBridge(
 
     override fun serversJson(): String {
         val active = repository.activeId.value
-        val groups = repository.subscriptions.value.associate { it.id to it.name }
+        val groups = repository.groups.value.associate { it.id to it.name }
         return buildJsonArray {
             repository.profiles.value.forEach { p ->
                 add(
@@ -312,7 +312,7 @@ class AppAiBridge(
 
         const val APP_MAP = """{
 "Home":"connect button, active server, exit country, speed, the map",
-"Servers":"the saved server list; the + button imports a link, a subscription, a file or a QR code; the header menu sorts, pings all, removes duplicates and manages groups; long-press a server to edit, share or delete it",
+"Servers":"the saved server list; the + button imports a link, a file or a QR code; the header menu sorts, pings all, removes duplicates and manages groups; long-press a server to edit, share or delete it",
 "Settings > VPN":"tunnel mode, MTU and the measure button, per-app proxy, bypass LAN, IPv6, kill switch",
 "Settings > DNS":"remote and direct resolvers, DoH/DoT, hosts overrides, FakeDNS, the DNS scanner",
 "Settings > Routing":"rule editor, policy groups, bypass lists, the geo assets",
@@ -322,7 +322,7 @@ class AppAiBridge(
 "Settings > Logs":"the log viewer, with filters and share",
 "Settings > AI assistant":"this assistant: provider, API key, model, and whether it may change things",
 "Settings > Speed test":"download and upload through the active tunnel",
-"Settings > Subscriptions":"subscription URLs, update interval, groups"
+"Settings > Backup":"export and restore all servers and settings"
 }"""
 
         const val PROTOCOLS = """{
@@ -341,8 +341,7 @@ class AppAiBridge(
  "amnezia":"vpn:// links, and Amnezia server JSON",
  "openvpn":"the .ovpn file text",
  "ssh":"ssh://user,password,base64key@host:port#name",
- "socks":"socks://[base64(user:pass)@]host:port#name",
- "subscription":"any http(s) URL that serves a server list"
+ "socks":"socks://[base64(user:pass)@]host:port#name"
 },
 "note":"For anything not listed, say so rather than inventing a format."
 }"""

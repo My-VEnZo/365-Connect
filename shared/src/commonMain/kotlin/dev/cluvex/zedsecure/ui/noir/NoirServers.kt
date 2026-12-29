@@ -96,7 +96,6 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.cluvex.zedsecure.core.VpnManager
-import dev.cluvex.zedsecure.domain.config.Subscription
 import dev.cluvex.zedsecure.domain.config.VpnProfile
 import dev.cluvex.zedsecure.domain.model.ConnectionState
 import dev.cluvex.zedsecure.domain.model.NoirDensity
@@ -594,142 +593,6 @@ fun NoirServersRow(
 }
 
 @Composable
-fun NoirServersProviderCard(
-    sub: Subscription,
-    serverCount: Int,
-    updatedAgo: String?,
-    updating: Boolean,
-    onUpdate: () -> Unit,
-    onManage: () -> Unit,
-    onOpenUrl: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val c = Noir.colors
-    val now = currentTimeMillis()
-    val used = sub.used
-    val total = sub.total
-    val fraction = if (used != null && total != null && total > 0) (used.toDouble() / total).toFloat().coerceIn(0f, 1f) else null
-    val expireAt = sub.expireAt
-    val expired = expireAt != null && expireAt <= now
-    val daysLeft = expireAt?.let { ((it - now) / 86_400_000L).toInt() }
-    val exhausted = fraction != null && fraction >= 1f
-    val warning = !expired && !exhausted && ((fraction != null && fraction >= 0.8f) || (daysLeft != null && daysLeft <= 3))
-    val state = when {
-        expired || exhausted -> c.bad
-        warning -> c.warn
-        else -> c.chalk
-    }
-    val usageText = when {
-        used != null && total != null ->
-            stringResource(Res.string.subs_usage, ltrIsolate(formatBytes(used)), ltrIsolate(formatBytes(total)))
-        used != null -> stringResource(Res.string.subs_usage_unlimited, ltrIsolate(formatBytes(used)))
-        else -> null
-    }
-    val expiryText = when {
-        expired -> stringResource(Res.string.subs_expired)
-        exhausted -> stringResource(Res.string.subs_quota_exhausted)
-        daysLeft == null -> null
-        daysLeft <= 0 -> stringResource(Res.string.subs_expires_today)
-        daysLeft == 1 -> stringResource(Res.string.subs_one_day_left)
-        else -> stringResource(Res.string.subs_days_left, daysLeft)
-    }
-    NoirCard(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(c.raised3), contentAlignment = Alignment.Center) {
-                Icon(GlassIcons.Link, contentDescription = null, tint = c.text, modifier = Modifier.size(20.dp))
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    sub.title?.takeIf { it.isNotBlank() } ?: sub.name,
-                    style = NoirType.headline(16.sp),
-                    color = c.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    NoirType.caps(stringResource(Res.string.bento_sub_meta, serverCount) + (updatedAgo?.let { " · $it" } ?: "")),
-                    style = serversMetaStyle(),
-                    color = c.text2,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                if (updating) {
-                    NoirSpinner(size = 20.dp, color = c.text)
-                } else {
-                    NoirIconButton(
-                        icon = GlassIcons.Refresh,
-                        label = stringResource(Res.string.subs_update),
-                        onClick = onUpdate,
-                        container = c.raised3,
-                        outline = null,
-                    )
-                }
-            }
-        }
-        if (fraction != null) {
-            ServersUsageBar(fraction, state)
-        }
-        if (usageText != null || expiryText != null) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    usageText.orEmpty(),
-                    style = NoirType.body(13.sp),
-                    color = c.text2,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                if (expiryText != null) {
-                    Text(
-                        expiryText,
-                        style = NoirType.label(13.sp),
-                        color = if (expired || exhausted || warning) state else c.text2,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            sub.supportUrl?.let { url ->
-                NoirChip(
-                    label = stringResource(Res.string.subs_support),
-                    selected = false,
-                    onClick = { onOpenUrl(url) },
-                    leading = GlassIcons.Info,
-                )
-            }
-            sub.webPageUrl?.let { url ->
-                NoirChip(
-                    label = stringResource(Res.string.subs_website),
-                    selected = false,
-                    onClick = { onOpenUrl(url) },
-                    leading = GlassIcons.Globe,
-                )
-            }
-            NoirChip(
-                label = stringResource(Res.string.noir_servers_manage),
-                selected = false,
-                onClick = onManage,
-                leading = GlassIcons.Sliders,
-            )
-        }
-    }
-}
-
-@Composable
 fun NoirServersAutoCard(
     title: String,
     line: String,
@@ -877,6 +740,7 @@ fun NoirServersAddSheet(
     onDnsTunnel: () -> Unit,
     onMasterDns: () -> Unit,
     onOpenConnect: () -> Unit,
+    onWireGuard: () -> Unit,
     onIkev2: () -> Unit,
     onTor: () -> Unit,
     onSsh: () -> Unit,
@@ -905,6 +769,7 @@ fun NoirServersAddSheet(
             free,
             listOf(
                 NoirServersAddEntry(GlassIcons.LockShield, Res.string.openconnect_add_title, onOpenConnect),
+                NoirServersAddEntry(GlassIcons.LockShield, Res.string.wireguard_add_title, onWireGuard),
             ),
         )
         Spacer(Modifier.height(8.dp))

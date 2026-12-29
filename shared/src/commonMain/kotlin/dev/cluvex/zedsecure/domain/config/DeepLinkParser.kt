@@ -1,8 +1,6 @@
 package dev.cluvex.zedsecure.domain.config
 
 sealed interface DeepLinkRequest {
-    data class Subscription(val url: String, val name: String?) : DeepLinkRequest
-
     data class ConfigText(val text: String) : DeepLinkRequest
 }
 
@@ -73,12 +71,7 @@ object DeepLinkParser {
 
     private fun payload(raw: String?, name: String?, rawFragment: String? = null): DeepLinkRequest? {
         val value = raw?.trim()?.let(::decodeIfEncoded)?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (value.startsWith("http://", ignoreCase = true) || value.startsWith("https://", ignoreCase = true)) {
-            val url = value.substringBefore('#')
-            val label = name ?: value.substringAfter('#', "").takeIf { it.isNotEmpty() }?.let(::decode)
-            if (url.any(Char::isWhitespace) || url.length <= "https://".length) return null
-            return DeepLinkRequest.Subscription(url, label?.trim()?.takeIf { it.isNotEmpty() })
-        }
+        if (value.startsWith("http://", ignoreCase = true) || value.startsWith("https://", ignoreCase = true)) return null
 
         val config = if ('#' !in value && rawFragment != null) "$value#$rawFragment" else value
         return configText(config)
@@ -154,11 +147,6 @@ data class DeepLinkPreview(
 ) {
     companion object {
         fun of(request: DeepLinkRequest): DeepLinkPreview = when (request) {
-            is DeepLinkRequest.Subscription -> DeepLinkPreview(
-                name = request.name,
-                detail = request.url.substringAfter("://").substringBefore('/').substringBefore('?')
-                    .substringAfterLast('@'),
-            )
             is DeepLinkRequest.ConfigText -> configPreview(request.text)
         }
 

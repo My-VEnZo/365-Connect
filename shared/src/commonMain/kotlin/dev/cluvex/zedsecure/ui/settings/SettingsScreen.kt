@@ -2714,43 +2714,6 @@ private fun AdvancedPage(
         }
         SettingsGroup {
             SettingsSwitchRow(
-                title = stringResource(Res.string.settings_auto_update_subs),
-                summary = stringResource(Res.string.settings_auto_update_subs_sub),
-                checked = s.autoUpdateSubscriptions,
-                onCheckedChange = { v -> onUpdate { it.copy(autoUpdateSubscriptions = v) } },
-            )
-            val hourOptions = (SUB_INTERVAL_PRESETS + s.subscriptionUpdateIntervalHours.coerceIn(1, 168))
-                .distinct().sorted()
-            SettingsListRow(
-                title = stringResource(Res.string.settings_sub_interval),
-                options = hourOptions.map { h -> h to subIntervalLabel(h) },
-                selected = s.subscriptionUpdateIntervalHours.coerceIn(1, 168),
-                enabled = s.autoUpdateSubscriptions,
-                onSelected = { h -> onUpdate { it.copy(subscriptionUpdateIntervalHours = h) } },
-            )
-            if (s.autoUpdateSubscriptions) {
-                SettingsInfoRow(
-                    title = stringResource(Res.string.settings_sub_interval_provider_title),
-                    body = stringResource(Res.string.settings_sub_interval_provider_body),
-                )
-            }
-            SettingsSwitchRow(
-                title = stringResource(Res.string.title_pref_auto_test_after_update),
-                checked = s.autoTestAfterUpdate,
-                onCheckedChange = { v -> onUpdate { it.copy(autoTestAfterUpdate = v) } },
-            )
-
-            SettingsSwitchRow(
-                title = stringResource(Res.string.title_pref_auto_remove_invalid),
-                checked = s.autoRemoveInvalidAfterTest,
-                onCheckedChange = { v -> onUpdate { it.copy(autoRemoveInvalidAfterTest = v) } },
-            )
-            SettingsSwitchRow(
-                title = stringResource(Res.string.title_pref_auto_sort_after_test),
-                checked = s.autoSortAfterTest,
-                onCheckedChange = { v -> onUpdate { it.copy(autoSortAfterTest = v) } },
-            )
-            SettingsSwitchRow(
                 title = stringResource(Res.string.bento_detect_location_title),
                 summary = stringResource(Res.string.bento_detect_location_sum),
                 checked = s.detectServerLocation,
@@ -2781,7 +2744,6 @@ private fun SettingsBackupGroup(s: AppSettings, onUpdate: ((AppSettings) -> AppS
                         val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                             dev.cluvex.zedsecure.data.config.AppBackup.export(
                                 settings = s,
-                                subscriptions = repository.subscriptions.value,
                                 profiles = repository.profiles.value,
                                 activeId = repository.activeId.value,
                             ).encodeToByteArray()
@@ -2811,11 +2773,11 @@ private fun SettingsBackupGroup(s: AppSettings, onUpdate: ((AppSettings) -> AppS
                             return@launch
                         }
                         val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                            repository.restoreBackup(backup.subscriptions, backup.profiles, backup.activeId)
+                            repository.restoreBackup(backup.profiles, backup.activeId)
                         }
                         backup.settings?.let { restored -> onUpdate { restored } }
                         platform.toast(
-                            org.jetbrains.compose.resources.getString(Res.string.backup_restored, result.servers, result.subscriptions),
+                            org.jetbrains.compose.resources.getString(Res.string.servers_imported, result.servers),
                         )
                     }
                 },

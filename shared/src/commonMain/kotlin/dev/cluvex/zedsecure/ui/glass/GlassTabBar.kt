@@ -121,7 +121,6 @@ val GlassTabBarMargin = 22.dp
 fun glassTabIcon(destination: TopDestination): ImageVector = when (destination) {
     TopDestination.Home -> GlassIcons.House
     TopDestination.Servers -> GlassIcons.Server
-    TopDestination.Subscriptions -> GlassIcons.Cloud
     TopDestination.Vault -> GlassIcons.Lock
     TopDestination.SpeedTest -> GlassIcons.Gauge
     TopDestination.Map -> GlassIcons.MapFill

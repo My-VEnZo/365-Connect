@@ -61,6 +61,17 @@
     <string name="select_moved">Moved %1$d servers</string>
     <string name="select_delete_confirm">Delete the %1$d selected servers? This cannot be undone.</string>
     <string name="groups_manual">Manual</string>
+    <string name="groups_title">Groups</string>
+    <string name="groups_existing">Your groups</string>
+    <string name="groups_rename">Rename group</string>
+    <string name="groups_delete_title">Delete group?</string>
+    <string name="groups_delete_body">“%1$s” will be removed. Its servers stay in your list and move to Manual.</string>
+    <string name="wireguard_add_title">Add WireGuard</string>
+    <string name="wireguard_import_file">Import WireGuard file</string>
+    <string name="wireguard_import_error">This file is not a WireGuard config</string>
+    <string name="wireguard_server">Server address</string>
+    <string name="wireguard_port">Port</string>
+    <string name="wireguard_save">Save WireGuard</string>
     <string name="subs_name">Name</string>
     <string name="subs_url">URL</string>
     <string name="subs_update">Update</string>

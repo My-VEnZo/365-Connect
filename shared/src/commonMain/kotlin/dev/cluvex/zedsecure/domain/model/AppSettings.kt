@@ -453,12 +453,6 @@ data class AppSettings(
     val geoFilesSource: GeoFilesSource = GeoFilesSource.FDeghy,
     val geoSourceMatched: Boolean = false,
 
-    val autoUpdateSubscriptions: Boolean = false,
-    val subscriptionUpdateIntervalHours: Int = 12,
-    val autoTestAfterUpdate: Boolean = false,
-    val autoRemoveInvalidAfterTest: Boolean = false,
-    val autoSortAfterTest: Boolean = false,
-
     val dnsGlobalResolverEnabled: Boolean = false,
     val dnsGlobalResolvers: String = "",
 

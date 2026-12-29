@@ -32,7 +32,6 @@ enum class TopDestination(
 ) {
     Home(Res.string.nav_home, Res.drawable.ic_home, NavTab.Home),
     Servers(Res.string.nav_servers, Res.drawable.ic_dns, NavTab.Servers),
-    Subscriptions(Res.string.nav_subs, Res.drawable.ic_sync, NavTab.Subscriptions),
     Vault(Res.string.nav_locked, Res.drawable.ic_encrypted, NavTab.Vault),
     SpeedTest(Res.string.nav_speed, Res.drawable.ic_speed, NavTab.SpeedTest),
     Map(Res.string.nav_map, Res.drawable.ic_map, NavTab.Map),

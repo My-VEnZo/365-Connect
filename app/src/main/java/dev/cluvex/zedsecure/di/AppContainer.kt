@@ -16,8 +16,6 @@ import dev.cluvex.zedsecure.platform.DeviceIdentity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import libv2ray.Libv2ray
 
@@ -98,56 +96,16 @@ class AppContainer(context: Context) {
         }
 
         scope.launch {
-            combine(settingsRepository.settings, configRepository.subscriptions) { s, subs -> s to subs }
-                .distinctUntilChangedBy { (s, subs) ->
-                    Triple(
-                        s.autoUpdateSubscriptions,
-                        dev.cluvex.zedsecure.domain.config.SubscriptionSchedule
-                            .periodHours(subs, s.subscriptionUpdateIntervalHours),
-                        subs.any { it.enabled },
-                    )
-                }
-                .collect { (s, subs) ->
-                    runCatching {
-                        dev.cluvex.zedsecure.core.SubscriptionUpdateScheduler.sync(context, s, subs)
-                    }
-                }
-        }
-
-        scope.launch {
-            kotlinx.coroutines.delay(SUBSCRIPTION_FIRST_CHECK_MS)
-            while (true) {
-                runCatching {
-                    dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate
-                        .runDue(configRepository, settingsRepository.settings.value)
-                }
-                kotlinx.coroutines.delay(SUBSCRIPTION_CHECK_MS)
-            }
-        }
-
-        scope.launch {
             var counted = -1
             VpnManager.status.collect { s ->
                 if (s.state == ConnectionState.Connected && s.sessionId != counted) {
                     counted = s.sessionId
                     settingsRepository.update { it.copy(successfulConnections = it.successfulConnections + 1) }
-                    scope.launch {
-                        kotlinx.coroutines.delay(SUBSCRIPTION_AFTER_CONNECT_MS)
-                        runCatching {
-                            dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate
-                                .runDue(configRepository, settingsRepository.settings.value)
-                        }
-                    }
                 }
             }
         }
     }
 
-    private companion object {
-        const val SUBSCRIPTION_CHECK_MS = 15 * 60_000L
-        const val SUBSCRIPTION_FIRST_CHECK_MS = 20_000L
-        const val SUBSCRIPTION_AFTER_CONNECT_MS = 8_000L
-    }
 }
 
 @Suppress("DEPRECATION")

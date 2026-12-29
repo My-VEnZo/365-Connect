@@ -149,11 +149,6 @@
             </intent-filter>
         </receiver>
 
-        <service
-            android:name=".core.SubscriptionUpdateJobService"
-            android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
-
         <receiver
             android:name=".core.ZedWidgetProvider"
             android:exported="false">

@@ -3,11 +3,8 @@
 package dev.cluvex.zedsecure.data.config
 
 import dev.cluvex.zedsecure.core.LogBus
-import dev.cluvex.zedsecure.platform.AppInfo
 import dev.cluvex.zedsecure.platform.KeyValueStore
 import dev.cluvex.zedsecure.platform.currentTimeMillis
-import dev.cluvex.zedsecure.platform.HttpTextResponse
-import dev.cluvex.zedsecure.platform.httpGetResponse
 import dev.cluvex.zedsecure.platform.newId
 import dev.cluvex.zedsecure.crypto.ZsxCrypto
 import dev.cluvex.zedsecure.crypto.ZsxExpiredException
@@ -39,12 +36,7 @@ import dev.cluvex.zedsecure.domain.config.SingBoxLinks
 import dev.cluvex.zedsecure.domain.config.ServerIdentity
 import dev.cluvex.zedsecure.domain.config.ClashYaml
 import dev.cluvex.zedsecure.domain.config.SingBoxOnlyServers
-import dev.cluvex.zedsecure.domain.config.SubscriptionPreset
-import dev.cluvex.zedsecure.domain.config.Subscription
-import dev.cluvex.zedsecure.domain.config.SubscriptionHeaders
-import dev.cluvex.zedsecure.domain.config.SubscriptionMeta
-import dev.cluvex.zedsecure.domain.config.SubscriptionParser
-import dev.cluvex.zedsecure.domain.config.SubscriptionSchedule
+import dev.cluvex.zedsecure.domain.config.ServerGroup
 import dev.cluvex.zedsecure.domain.config.VpnProfile
 import dev.cluvex.zedsecure.domain.config.XrayJsonBuilder
 import kotlin.io.encoding.Base64
@@ -84,22 +76,22 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     private val writer = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
     private val profileWrites = Channel<List<VpnProfile>>(Channel.CONFLATED)
-    private val subscriptionWrites = Channel<List<Subscription>>(Channel.CONFLATED)
+    private val groupWrites = Channel<List<ServerGroup>>(Channel.CONFLATED)
 
     init {
         writer.launch {
             for (snapshot in profileWrites) runCatching { store.putString(KEY_PROFILES, json.encodeToString(snapshot)) }
         }
         writer.launch {
-            for (snapshot in subscriptionWrites) runCatching { store.putString(KEY_SUBS, json.encodeToString(snapshot)) }
+            for (snapshot in groupWrites) runCatching { store.putString(KEY_GROUPS, json.encodeToString(snapshot)) }
         }
     }
 
     private val _profiles = MutableStateFlow(loadProfiles())
     val profiles: StateFlow<List<VpnProfile>> = _profiles.asStateFlow()
 
-    private val _subscriptions = MutableStateFlow(loadSubscriptions())
-    val subscriptions: StateFlow<List<Subscription>> = _subscriptions.asStateFlow()
+    private val _groups = MutableStateFlow(loadGroups())
+    val groups: StateFlow<List<ServerGroup>> = _groups.asStateFlow()
 
     private val _activeId = MutableStateFlow(store.getString(KEY_ACTIVE))
     val activeId: StateFlow<String?> = _activeId.asStateFlow()
@@ -219,15 +211,14 @@ class ConfigRepository(private val store: KeyValueStore) {
             if (custom > 0) return@runCatching custom
         }
 
-        val links = bodies.map { SubscriptionParser.extractLinks(it) }
+        val links = bodies.map { extractLinks(it) }
             .firstOrNull { it.isNotEmpty() }
             ?: throw IllegalArgumentException("no supported links found")
 
         val current = _profiles.value
         val fresh = mutableListOf<VpnProfile>()
         var duplicates = 0
-        val preset = presetFor(subscriptionId)
-        links.map { preset?.apply(it) ?: it }.forEach { link ->
+        links.forEach { link ->
             runCatching {
                 VpnProfile.fromAnyLink(
                     link = link,
@@ -254,20 +245,27 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     private var lastImportDuplicates: Int = 0
 
-    private fun presetFor(subscriptionId: String): SubscriptionPreset? = subscriptionId.takeIf { it.isNotBlank() }
-        ?.let { id -> _subscriptions.value.firstOrNull { it.id == id.removePrefix(STAGING).removePrefix(EXTRA) }?.preset }
-        ?.takeUnless { it.isEmpty }
+    private fun extractLinks(body: String): List<String> {
+        fun splitLines(text: String): List<String> = text.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && ConfigParser.isSupportedLink(it) }
+            .toList()
+
+        val direct = splitLines(body)
+        if (direct.isNotEmpty()) return direct
+        val decoded = runCatching { ConfigParser.decodeBase64Utf8(body) }.getOrNull() ?: return emptyList()
+        return splitLines(decoded)
+    }
 
     private fun importClash(items: List<ClashYaml.Item>, subscriptionId: String): Int {
         val current = _profiles.value
         val fresh = mutableListOf<VpnProfile>()
         var duplicates = 0
-        val preset = presetFor(subscriptionId)
         items.forEach { item ->
             runCatching {
                 when (item) {
                     is ClashYaml.Link -> VpnProfile.fromAnyLink(
-                        link = preset?.apply(item.link) ?: item.link,
+                        link = item.link,
                         id = newId(),
                         addedAt = currentTimeMillis(),
                         subscriptionId = subscriptionId,
@@ -917,7 +915,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         val subscriptionId = AutoSelectIds.subscriptionOf(id)
         val groupName = when (subscriptionId) {
             null, "" -> ""
-            else -> _subscriptions.value.firstOrNull { it.id == subscriptionId }?.name ?: return null
+            else -> _groups.value.firstOrNull { it.id == subscriptionId }?.name ?: return null
         }
         return VpnProfile.fromAutoSelect(subscriptionId, groupName, autoSelectMembers(subscriptionId).size)
     }
@@ -957,7 +955,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         .distinct()
         .mapNotNull { tag ->
             val subscriptionId = AutoSelectIds.subscriptionOf(tag)
-            if (!subscriptionId.isNullOrEmpty() && _subscriptions.value.none { it.id == subscriptionId }) return@mapNotNull null
+            if (!subscriptionId.isNullOrEmpty() && _groups.value.none { it.id == subscriptionId }) return@mapNotNull null
             val members = autoSelectMembers(subscriptionId, excluded)
             val built = autoMembersOf(members)
             if (built.isEmpty()) return@mapNotNull null
@@ -1169,46 +1167,26 @@ class ConfigRepository(private val store: KeyValueStore) {
     fun exportAllPayloads(): String =
         _profiles.value.mapNotNull { it.rawPayload() }.joinToString("\n")
 
-    data class RestoreResult(val subscriptions: Int, val servers: Int)
+    data class RestoreResult(val servers: Int)
 
-    fun restoreBackup(subscriptions: List<Subscription>, profiles: List<VpnProfile>, activeId: String?): RestoreResult {
-        val subIds = _subscriptions.value.mapTo(HashSet()) { it.id }
-        val subUrls = _subscriptions.value.mapNotNullTo(HashSet()) { it.url.trim().takeIf(String::isNotEmpty) }
-        val presentFeeds = HashSet<String>()
-        val addedSubs = ArrayList<Subscription>()
-        subscriptions.forEach { sub ->
-            val url = sub.url.trim()
-            when {
-                sub.id in subIds -> if (url.isNotEmpty()) presentFeeds += sub.id
-                url.isNotEmpty() && url in subUrls -> presentFeeds += sub.id
-                else -> {
-                    addedSubs += sub
-                    subIds += sub.id
-                    if (url.isNotEmpty()) subUrls += url
-                }
-            }
-        }
+    fun restoreBackup(profiles: List<VpnProfile>, activeId: String?): RestoreResult {
         val ids = _profiles.value.mapTo(HashSet()) { it.id }
         val payloads = _profiles.value.mapNotNullTo(HashSet()) { it.rawPayload() }
         val addedProfiles = ArrayList<VpnProfile>()
         profiles.forEach { p ->
-            if (p.subscriptionId in presentFeeds || p.id in ids) return@forEach
+            if (p.id in ids) return@forEach
             val payload = p.rawPayload()
             if (payload != null && !p.isLocked && payload in payloads) return@forEach
-            addedProfiles += if (p.subscriptionId.isEmpty() || p.subscriptionId in subIds) p else p.copy(subscriptionId = "")
+            addedProfiles += p
             ids += p.id
             if (payload != null) payloads += payload
-        }
-        if (addedSubs.isNotEmpty()) {
-            _subscriptions.update { it + addedSubs }
-            persistSubscriptions()
         }
         if (addedProfiles.isNotEmpty()) {
             _profiles.update { it + addedProfiles }
             persistProfiles()
         }
         if (activeId != null && !activeExists() && profile(activeId) != null) setActive(activeId)
-        return RestoreResult(addedSubs.size, addedProfiles.size)
+        return RestoreResult(addedProfiles.size)
     }
 
     fun getExtra(key: String): String? = store.getString("extra:$key")
@@ -1328,71 +1306,21 @@ class ConfigRepository(private val store: KeyValueStore) {
         if (persist) persistProfiles()
     }
 
-    suspend fun importPasted(text: String): Result<PastedImport> {
-        subscriptionUrlIn(text)?.let { return importSubscriptionUrl(it, name = null) }
-        val parsed = runCatching {
-            lastImportDuplicates = 0
-            val added = importText(text).getOrThrow()
-            PastedImport(count = added, subscription = false, duplicates = lastImportDuplicates)
-        }
-        if (parsed.getOrNull()?.let { it.count > 0 || it.duplicates > 0 } == true) return parsed
-        val url = soleUrlIn(text) ?: return parsed
-        return importSubscriptionUrl(url, name = null, keepIfUnreachable = false)
+    suspend fun importPasted(text: String): Result<PastedImport> = runCatching {
+        lastImportDuplicates = 0
+        val added = importText(text).getOrThrow()
+        PastedImport(count = added, duplicates = lastImportDuplicates)
     }
-
-    suspend fun importSubscriptionUrl(
-        url: String,
-        name: String?,
-        keepIfUnreachable: Boolean = true,
-    ): Result<PastedImport> = runCatching {
-        val existing = _subscriptions.value.firstOrNull { it.url.equals(url, ignoreCase = true) }
-        val sub = existing ?: addSubscription(name = name?.trim().orEmpty(), url = url)
-        val added = updateSubscription(sub.id).getOrElse { e ->
-            val savedForLater = existing == null && keepIfUnreachable && e is SubscriptionUnreachableException
-            if (existing == null && !savedForLater) removeSubscription(sub.id)
-            throw SubscriptionNotFetchedException(
-                name = _subscriptions.value.firstOrNull { it.id == sub.id }?.name ?: sub.name,
-                savedForLater = savedForLater,
-                cause = e,
-            )
-        }
-
-        val finalName = _subscriptions.value.firstOrNull { it.id == sub.id }?.name ?: sub.name
-        PastedImport(count = added, subscription = true, subscriptionName = finalName)
-    }
-
-    class SubscriptionUnreachableException(cause: Throwable) : Exception(cause.message, cause)
-
-    class SubscriptionNotFetchedException(
-        val name: String,
-        val savedForLater: Boolean,
-        cause: Throwable,
-    ) : Exception(cause.message, cause)
 
     data class PastedImport(
         val count: Int,
-        val subscription: Boolean,
-        val subscriptionName: String = "",
-
         val duplicates: Int = 0,
     )
 
-    fun addSubscription(name: String, url: String, userAgent: String? = null): Subscription {
-        val sub = Subscription(
-            id = newId(),
-            name = name.ifBlank { url.take(40) },
-            url = url.trim(),
-            userAgent = userAgent?.trim()?.takeIf { it.isNotBlank() },
-        )
-        _subscriptions.value = _subscriptions.value + sub
-        persistSubscriptions()
-        return sub
-    }
-
-    fun addGroup(name: String): Subscription {
-        val group = Subscription(id = newId(), name = name.trim().ifBlank { "Group" }, url = "")
-        _subscriptions.value = _subscriptions.value + group
-        persistSubscriptions()
+    fun addGroup(name: String): ServerGroup {
+        val group = ServerGroup(id = newId(), name = name.trim().ifBlank { "Group" })
+        _groups.value = _groups.value + group
+        persistGroups()
         return group
     }
 
@@ -1416,345 +1344,37 @@ class ConfigRepository(private val store: KeyValueStore) {
         persistProfiles()
     }
 
-    fun renameSubscription(id: String, newName: String) {
+    fun renameGroup(id: String, newName: String) {
         val trimmed = newName.trim()
         if (trimmed.isEmpty()) return
-        _subscriptions.value = _subscriptions.value.map {
+        _groups.value = _groups.value.map {
             if (it.id == id) it.copy(name = trimmed) else it
         }
-        persistSubscriptions()
+        persistGroups()
     }
 
-    fun editSubscription(
-        id: String,
-        newName: String,
-        userAgent: String?,
-        newUrl: String? = null,
-        preset: dev.cluvex.zedsecure.domain.config.SubscriptionPreset? = null,
-    ) {
-        val trimmedName = newName.trim()
-        val trimmedUa = userAgent?.trim()?.takeIf { it.isNotBlank() }
-        val trimmedUrl = newUrl?.trim()?.takeIf { it.isNotBlank() }
-        _subscriptions.value = _subscriptions.value.map {
-            if (it.id != id) it
-            else it.copy(
-                name = trimmedName.ifEmpty { it.name },
-                url = trimmedUrl ?: it.url,
-                userAgent = trimmedUa,
-                preset = preset ?: it.preset,
-            )
-        }
-        persistSubscriptions()
-    }
-
-    fun looksLikeSubscriptionUrl(text: String): Boolean = subscriptionUrlIn(text) != null
-
-    private fun subscriptionUrlIn(text: String): String? {
-        val t = text.withoutFormatChars().trim()
-        if (t.isEmpty() || t.any { it.isWhitespace() }) return null
-        return t.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) }
-    }
-
-    private fun soleUrlIn(text: String): String? =
-        URL_IN_TEXT.findAll(text.withoutFormatChars())
-            .map { it.value.trimEnd(*URL_TRAILING_PUNCTUATION) }
-            .filter { it.length > "https://".length }
-            .distinct()
-            .singleOrNull()
-
-    private fun String.withoutFormatChars(): String = filterNot { it.category == CharCategory.FORMAT }
-
-    private fun reusedIdentities(
-        fresh: List<VpnProfile>,
-        previous: List<VpnProfile>,
-        taken: MutableSet<String>,
-    ): List<VpnProfile> {
-        if (previous.isEmpty()) return fresh
-        fun keys(p: VpnProfile) = listOf(
-            p.rawPayload()?.let { "link:$it" },
-            "ep:${p.name}|${p.address}|${p.port}",
-            "name:${p.name}",
-        )
-
-        val byKey = HashMap<String, VpnProfile>()
-        for (tier in 0..2) {
-            previous.forEach { old ->
-                val k = keys(old).getOrNull(tier) ?: return@forEach
-                if (k !in byKey) byKey[k] = old
-            }
-        }
-        return fresh.map { p ->
-            val old = keys(p).asSequence()
-                .filterNotNull()
-                .mapNotNull { byKey[it] }
-                .firstOrNull { it.id !in taken }
-                ?: return@map p
-            taken += old.id
-            p.copy(
-                id = old.id,
-                addedAt = old.addedAt,
-                lastPingMs = p.lastPingMs ?: old.lastPingMs,
-                countryCode = p.countryCode ?: old.countryCode,
-                bytesDown = old.bytesDown,
-                bytesUp = old.bytesUp,
-            )
-        }
-    }
-
-    private fun commitStaged(subscriptionId: String, staging: String, previous: List<VpnProfile>) {
-        _profiles.update { list ->
-            val fresh = list.filter { it.subscriptionId == staging }.map { it.copy(subscriptionId = subscriptionId) }
-            val placed = reusedIdentities(fresh, previous, mutableSetOf())
-            val anchor = list.indexOfFirst { it.subscriptionId == subscriptionId }
-            val rest = list.filterNot { it.subscriptionId == subscriptionId || it.subscriptionId == staging }
-            val at = if (anchor < 0) {
-                rest.size
-            } else {
-                list.subList(0, anchor).count { it.subscriptionId != staging }
-            }
-            rest.subList(0, at) + placed + rest.subList(at, rest.size)
-        }
-        persistProfiles()
-    }
-
-    private fun reuseIdentities(subscriptionId: String, previous: List<VpnProfile>) {
-        if (previous.isEmpty()) return
-        val previousIds = previous.mapTo(HashSet()) { it.id }
-        _profiles.update { list ->
-            val fresh = list.filter { it.subscriptionId == subscriptionId && it.id !in previousIds }
-            if (fresh.isEmpty()) return@update list
-            val taken = list.mapNotNullTo(HashSet()) { p -> p.id.takeIf { it in previousIds } }
-            val swapped = fresh.zip(reusedIdentities(fresh, previous, taken)).associate { (a, b) -> a.id to b }
-            list.map { swapped[it.id] ?: it }
-        }
-        persistProfiles()
-    }
-
-    fun removeSubscription(id: String, alsoRemoveServers: Boolean = true) {
-        _subscriptions.value = _subscriptions.value.filterNot { it.id == id }
-        persistSubscriptions()
+    fun removeGroup(id: String, alsoRemoveServers: Boolean = true) {
+        _groups.value = _groups.value.filterNot { it.id == id }
+        persistGroups()
         if (alsoRemoveServers) removeAll { it.subscriptionId == id }
     }
 
-    fun moveSubscription(fromId: String, toId: String) {
-        val list = _subscriptions.value.toMutableList()
+    fun moveGroup(fromId: String, toId: String) {
+        val list = _groups.value.toMutableList()
         val from = list.indexOfFirst { it.id == fromId }
         val to = list.indexOfFirst { it.id == toId }
         if (from < 0 || to < 0 || from == to) return
         list.add(to, list.removeAt(from))
-        _subscriptions.value = list
-        persistSubscriptions()
+        _groups.value = list
+        persistGroups()
     }
 
-    fun setSubscriptionEnabled(id: String, enabled: Boolean) {
-        _subscriptions.value = _subscriptions.value.map {
+    fun setGroupEnabled(id: String, enabled: Boolean) {
+        _groups.value = _groups.value.map {
             if (it.id == id) it.copy(enabled = enabled) else it
         }
-        persistSubscriptions()
+        persistGroups()
     }
-
-    suspend fun updateSubscription(id: String): Result<Int> = withContext(Dispatchers.IO) {
-        runCatching {
-            val sub = _subscriptions.value.firstOrNull { it.id == id }
-                ?: throw IllegalArgumentException("unknown subscription")
-
-            if (sub.url.isBlank()) return@runCatching 0
-            val primaryUa = resolveUa(sub.userAgent)
-            val response = runCatching { fetch(sub.url, primaryUa) }
-                .getOrElse { throw SubscriptionUnreachableException(it) }
-            val body = response.body
-            var meta = SubscriptionHeaders.parse(response.headers)
-
-            val previous = _profiles.value.filter { it.subscriptionId == id }
-
-            val previousActive = _activeId.value
-
-            val staging = STAGING + id
-            val first = importText(body, subscriptionId = staging)
-            var added = first.getOrElse { 0 }
-            var answeredUa = primaryUa
-            if (added == 0) {
-                val fallbackUas = (
-                    listOf(if (primaryUa.startsWith(V2RAYNG_UA_PREFIX)) ALT_UA else DEFAULT_UA) + SING_BOX_UAS
-                ).filter { it != primaryUa }
-                val seenBodies = mutableSetOf(body)
-                for (fallbackUa in fallbackUas) {
-                    val retry = runCatching { fetch(sub.url, fallbackUa) }.getOrNull() ?: continue
-                    if (!seenBodies.add(retry.body)) continue
-                    added = importText(retry.body, subscriptionId = staging).getOrElse { 0 }
-                    if (added > 0) {
-                        answeredUa = fallbackUa
-                        if (!SubscriptionHeaders.parse(retry.headers).isEmpty) {
-                            meta = SubscriptionHeaders.parse(retry.headers)
-                        }
-                        break
-                    }
-                }
-            }
-
-            if (added == 0) {
-                _profiles.update { list -> list.filterNot { it.subscriptionId == staging } }
-                persistProfiles()
-                throw first.exceptionOrNull() ?: IllegalArgumentException("no supported configs found")
-            }
-
-            if (answeredUa.startsWith(V2RAYNG_UA_PREFIX)) {
-                added += runCatching { addMissingProtocols(id, staging, sub.url) }.getOrDefault(0)
-            }
-
-            commitStaged(id, staging, previous)
-
-            previous.firstOrNull { it.id == previousActive && SingBoxOnlyServers.isPlaceholder(it) }?.let { old ->
-                _profiles.value
-                    .firstOrNull { it.subscriptionId == id && it.name == old.name && SingBoxOnlyServers.isPlaceholder(it) }
-                    ?.let { setActive(it.id) }
-            }
-
-            added += replaceSingBoxPlaceholders(id, sub.url)
-            reuseIdentities(id, previous)
-            val activeNow = _activeId.value
-            when {
-                previousActive == null -> Unit
-                profile(previousActive) != null -> if (activeNow != previousActive) setActive(previousActive)
-                activeNow != null && activeNow != previousActive && profile(activeNow) != null -> Unit
-                else -> {
-                    val name = previous.firstOrNull { it.id == previousActive }?.name
-                    val fresh = _profiles.value.filter { it.subscriptionId == id }
-                    setActive((fresh.firstOrNull { it.name == name } ?: fresh.firstOrNull() ?: _profiles.value.firstOrNull())?.id)
-                }
-            }
-            _subscriptions.value = _subscriptions.value.map {
-                if (it.id == id) {
-                    it.withMeta(meta).copy(lastUpdated = currentTimeMillis(), serverCount = added)
-                } else {
-                    it
-                }
-            }
-            persistSubscriptions()
-            added
-        }
-    }
-
-    private fun addMissingProtocols(subscriptionId: String, staging: String, url: String): Int {
-        val staged = _profiles.value.filter { it.subscriptionId == staging }
-        if (staged.isEmpty() || staged.any { SingBoxOnlyServers.isPlaceholder(it) }) return 0
-        val families = staged.mapNotNullTo(HashSet()) { SingBoxOnlyServers.familyOf(it) }
-        if (families.isEmpty()) return 0
-        val body = fetchSingBox(url, quick = true) ?: return 0
-        val extra = STAGING + EXTRA + subscriptionId
-        val savedDuplicates = lastImportDuplicates
-        return try {
-            if (importText(body, subscriptionId = extra).getOrElse { 0 } <= 0) return 0
-            val endpoints = staged.mapTo(HashSet()) { "${it.address.lowercase()}:${it.port}" }
-            val keep = _profiles.value.filter { candidate ->
-                candidate.subscriptionId == extra &&
-                    !SingBoxOnlyServers.isPlaceholder(candidate) &&
-                    SingBoxOnlyServers.familyOf(candidate)?.let { it !in families } == true &&
-                    "${candidate.address.lowercase()}:${candidate.port}" !in endpoints
-            }.mapTo(HashSet()) { it.id }
-            if (keep.isEmpty()) return 0
-            _profiles.update { list ->
-                list.mapNotNull { profile ->
-                    when {
-                        profile.subscriptionId != extra -> profile
-                        profile.id in keep -> profile.copy(subscriptionId = staging)
-                        else -> null
-                    }
-                }
-            }
-            keep.size
-        } finally {
-            lastImportDuplicates = savedDuplicates
-            _profiles.update { list -> list.filterNot { it.subscriptionId == extra } }
-            persistProfiles()
-        }
-    }
-
-    private fun replaceSingBoxPlaceholders(subscriptionId: String, url: String): Int {
-        val imported = _profiles.value.filter { it.subscriptionId == subscriptionId }
-        val placeholders = imported.filter { SingBoxOnlyServers.isPlaceholder(it) }
-        if (placeholders.isEmpty()) return 0
-        val body = fetchSingBox(url) ?: return 0
-        if (SingBoxJson.shapeOf(body) == SingBoxJson.Shape.None) return 0
-        val missing = SingBoxOnlyServers.missing(imported, SingBoxJson.servers(body))
-        if (missing.isEmpty()) return 0
-        val now = currentTimeMillis()
-        val fresh = missing.map {
-            VpnProfile.fromSingBox(server = it, id = newId(), addedAt = now, subscriptionId = subscriptionId)
-        }
-        val activeIndex = placeholders.indexOfFirst { it.id == _activeId.value }
-        _profiles.value = SingBoxOnlyServers.splice(_profiles.value, placeholders, fresh)
-        persistProfiles()
-        if (activeIndex >= 0) {
-            setActive(fresh.getOrNull(activeIndex)?.takeIf { fresh.size == placeholders.size }?.id ?: fresh.first().id)
-        }
-        return fresh.size - placeholders.size
-    }
-
-    private fun Subscription.withMeta(meta: SubscriptionMeta): Subscription {
-        val unnamed = name.isBlank() || name == url.take(40)
-        return copy(
-            name = if (unnamed && meta.title != null) meta.title else name,
-            upload = meta.upload,
-            download = meta.download,
-            total = meta.total,
-            expireAt = meta.expireAt,
-            title = meta.title,
-            updateIntervalHours = meta.updateIntervalHours,
-            supportUrl = meta.supportUrl,
-            webPageUrl = meta.webPageUrl,
-        )
-    }
-
-    fun dueSubscriptions(globalIntervalHours: Int, nowMs: Long = currentTimeMillis()): List<Subscription> =
-        _subscriptions.value.filter { SubscriptionSchedule.isDue(it, globalIntervalHours, nowMs) }
-
-    suspend fun updateDueSubscriptions(globalIntervalHours: Int): Int {
-        var ok = 0
-        dueSubscriptions(globalIntervalHours).forEach { sub ->
-            if (updateSubscription(sub.id).isSuccess) ok++
-        }
-        return ok
-    }
-
-    suspend fun updateAllSubscriptions(): Int {
-        var total = 0
-        _subscriptions.value.filter { it.enabled }.forEach { sub ->
-            updateSubscription(sub.id).onSuccess { total += it }
-        }
-        return total
-    }
-
-    private fun fetch(url: String, userAgent: String? = null, quick: Boolean = false): HttpTextResponse {
-        val ua = resolveUa(userAgent)
-        val connectMs = if (quick) 8_000 else 15_000
-        val readMs = if (quick) 12_000 else 20_000
-        val tunnelPort = dev.cluvex.zedsecure.core.VpnManager.activeSocksPort?.takeIf {
-            it > 0 && dev.cluvex.zedsecure.core.VpnManager.status.value.state ==
-                dev.cluvex.zedsecure.domain.model.ConnectionState.Connected
-        }
-        if (tunnelPort != null) {
-            runCatching {
-                return httpGetResponse(url, userAgent = ua, socksPort = tunnelPort, connectTimeoutMs = connectMs, readTimeoutMs = readMs)
-            }
-        }
-        return httpGetResponse(url, userAgent = ua, connectTimeoutMs = connectMs, readTimeoutMs = readMs)
-    }
-
-    private fun fetchSingBox(url: String, quick: Boolean = false): String? {
-        var firstAnswer: String? = null
-        for (ua in SING_BOX_UAS) {
-            val body = runCatching { fetch(url, ua, quick).body }.getOrNull() ?: break
-            if (SingBoxJson.shapeOf(body) != SingBoxJson.Shape.None) return body
-            if (firstAnswer == null) firstAnswer = body
-        }
-        return firstAnswer
-    }
-
-    private fun resolveUa(userAgent: String?): String =
-        userAgent?.trim()?.takeIf { it.isNotBlank() }
-            ?.let { if (it == LEGACY_SING_BOX_UA) SING_BOX_UA else it }
-            ?: DEFAULT_UA
 
     fun createLockedZsx(request: ZsxSealRequest): ByteArray = ZsxCrypto.seal(request)
 
@@ -1821,14 +1441,13 @@ class ConfigRepository(private val store: KeyValueStore) {
         profileWrites.trySend(_profiles.value)
     }
 
-    private fun persistSubscriptions() {
-        subscriptionWrites.trySend(_subscriptions.value)
+    private fun persistGroups() {
+        groupWrites.trySend(_groups.value)
     }
 
     private fun loadProfiles(): List<VpnProfile> {
         val raw = store.getString(KEY_PROFILES) ?: return emptyList()
         val loaded = runCatching { json.decodeFromString<List<VpnProfile>>(raw) }.getOrElse { salvage(raw, it) }
-            .filterNot { it.subscriptionId.startsWith(STAGING) }
         return relabelCrossChains(moveWarpToAether(repairOpenVpnType(loaded)))
     }
 
@@ -1891,38 +1510,17 @@ class ConfigRepository(private val store: KeyValueStore) {
         return repaired
     }
 
-    private fun loadSubscriptions(): List<Subscription> {
-        val raw = store.getString(KEY_SUBS) ?: return emptyList()
-        return runCatching { json.decodeFromString<List<Subscription>>(raw) }.getOrDefault(emptyList())
+    private fun loadGroups(): List<ServerGroup> {
+        val raw = store.getString(KEY_GROUPS) ?: return emptyList()
+        return runCatching { json.decodeFromString<List<ServerGroup>>(raw) }.getOrDefault(emptyList())
     }
 
     companion object {
         private const val PREFS = "zed_configs"
         private const val KEY_PROFILES = "profiles"
         private const val KEY_PROFILES_UNREAD = "profiles_unread"
-        private const val KEY_SUBS = "subscriptions"
+        private const val KEY_GROUPS = "subscriptions"
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_AUTO_PICK = "auto_pick:"
-        private const val STAGING = "staging:"
-
-        private const val EXTRA = "extra:"
-
-        val DEFAULT_UA = "v2rayNG/${AppInfo.versionName}"
-
-        val ALT_UA = "365Connect/${AppInfo.versionName}"
-
-        const val SING_BOX_UA = "SFA (sing-box 1.14.4; language en_US)"
-
-        const val SING_BOX_UA_VERSIONED = "SFA/1.14.4 (612; sing-box 1.14.4; language en_US)"
-
-        const val LEGACY_SING_BOX_UA = "SFA/1.14.4 (sing-box 1.14.4)"
-
-        val SING_BOX_UAS = listOf(SING_BOX_UA, SING_BOX_UA_VERSIONED)
-
-        const val V2RAYNG_UA_PREFIX = "v2rayNG/"
-
-        private val URL_IN_TEXT = Regex("""https?://[^\s<>"'«»]+""", RegexOption.IGNORE_CASE)
-
-        private val URL_TRAILING_PUNCTUATION = charArrayOf('.', ',', ';', ':', '!', '?', ')', ']', '}', '،', '؛')
     }
 }

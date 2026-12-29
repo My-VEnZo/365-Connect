@@ -208,12 +208,6 @@ class SettingsRepository(context: Context) {
             geoFilesSource = prefs.enum("geo_source", d.geoFilesSource),
             geoSourceMatched = prefs.getBoolean("geo_source_matched", d.geoSourceMatched),
 
-            autoUpdateSubscriptions = prefs.getBoolean("auto_sub", d.autoUpdateSubscriptions),
-            subscriptionUpdateIntervalHours = prefs.getInt("sub_interval", d.subscriptionUpdateIntervalHours),
-            autoTestAfterUpdate = prefs.getBoolean("auto_test_after_update", d.autoTestAfterUpdate),
-            autoRemoveInvalidAfterTest = prefs.getBoolean("auto_remove_invalid", d.autoRemoveInvalidAfterTest),
-            autoSortAfterTest = prefs.getBoolean("auto_sort_after_test", d.autoSortAfterTest),
-
             dnsGlobalResolverEnabled = prefs.getBoolean("dns_override", d.dnsGlobalResolverEnabled),
             dnsGlobalResolvers = prefs.str("dns_override_list", d.dnsGlobalResolvers),
             dnsPoolEnabled = prefs.getBoolean("dns_pool", d.dnsPoolEnabled),
@@ -438,12 +432,6 @@ class SettingsRepository(context: Context) {
 
             putString("geo_source", s.geoFilesSource.name)
             putBoolean("geo_source_matched", s.geoSourceMatched)
-
-            putBoolean("auto_sub", s.autoUpdateSubscriptions)
-            putInt("sub_interval", s.subscriptionUpdateIntervalHours)
-            putBoolean("auto_test_after_update", s.autoTestAfterUpdate)
-            putBoolean("auto_remove_invalid", s.autoRemoveInvalidAfterTest)
-            putBoolean("auto_sort_after_test", s.autoSortAfterTest)
 
             putBoolean("dns_override", s.dnsGlobalResolverEnabled)
             putString("dns_override_list", s.dnsGlobalResolvers)

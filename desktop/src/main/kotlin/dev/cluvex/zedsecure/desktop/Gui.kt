@@ -160,13 +160,6 @@ fun main(args: Array<String>) {
         DesktopVpn.toggle(configRepository)
     }
 
-    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
-        while (true) {
-            val s = desktopSettings.settings.value
-            runCatching { dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate.runDue(configRepository, s) }
-            kotlinx.coroutines.delay(15 * 60 * 1000L)
-        }
-    }
     if (Os.current == Os.LINUX) LinuxDesktop.claimWindowClass()
     application {
         setSingletonImageLoaderFactory { ctx ->

@@ -136,9 +136,6 @@ fun ServersScreen(
 
     realPingConcurrency: Int = 16,
     delayTestUrl: String = "",
-    autoTestAfterUpdate: Boolean = false,
-    autoRemoveInvalidAfterTest: Boolean = false,
-    autoSortAfterTest: Boolean = false,
 
     personalization: Personalization = Personalization.Default,
     reduceMotion: Boolean = false,
@@ -162,15 +159,6 @@ fun ServersScreen(
     val lockedCannotShare = stringResource(Res.string.locked_cannot_share)
 
     fun toastImportFailure(e: Throwable) {
-        if (e is ConfigRepository.SubscriptionNotFetchedException) {
-            scope.launch {
-                platform.toast(
-                    if (e.savedForLater) getString(Res.string.subs_saved_unreachable, e.name)
-                    else getString(Res.string.subs_failed),
-                )
-            }
-            return
-        }
         val ovpn = (e as? dev.cluvex.zedsecure.domain.config.OvpnConfig.UnsupportedException)?.reason
         val res = when {
             ovpn != null -> when (ovpn) {
@@ -225,7 +213,6 @@ fun ServersScreen(
                 .onSuccess { r ->
                     platform.toast(
                         when {
-                            r.subscription -> getString(Res.string.subs_imported, r.subscriptionName, r.count)
                             r.count > 0 -> getString(Res.string.servers_imported, r.count)
 
                             r.duplicates > 0 -> getString(Res.string.servers_already_added, r.duplicates)
@@ -296,7 +283,6 @@ fun ServersScreen(
             .onSuccess { r ->
                 platform.toast(
                     when {
-                        r.subscription -> getString(Res.string.subs_imported, r.subscriptionName, r.count)
                         r.count > 0 -> getString(Res.string.servers_imported, r.count)
                         r.duplicates > 0 -> getString(Res.string.servers_already_added, r.duplicates)
                         else -> getString(Res.string.config_invalid)
@@ -336,7 +322,6 @@ fun ServersScreen(
                 .onSuccess { r ->
                     platform.toast(
                         when {
-                            r.subscription -> getString(Res.string.subs_imported, r.subscriptionName, r.count)
                             r.count > 0 -> getString(Res.string.servers_imported, r.count)
 
                             r.duplicates > 0 -> getString(Res.string.servers_already_added, r.duplicates)
@@ -348,17 +333,16 @@ fun ServersScreen(
         }
     }
     val profiles by repository.profiles.collectAsStateWithLifecycle()
-    val subscriptions by repository.subscriptions.collectAsStateWithLifecycle()
+    val groups by repository.groups.collectAsStateWithLifecycle()
     val activeId by repository.activeId.collectAsStateWithLifecycle()
 
     var showAddSheet by remember { mutableStateOf(false) }
     var showManual by remember { mutableStateOf(false) }
 
     var fanOpen by remember { mutableStateOf(false) }
-    var showSubs by remember { mutableStateOf(false) }
+    var showGroups by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<VpnProfile?>(null) }
     var deleteTarget by remember { mutableStateOf<VpnProfile?>(null) }
-    var updating by remember { mutableStateOf(false) }
     var pingMenu by remember { mutableStateOf(false) }
 
     val pingProgress by PingCoordinator.progress.collectAsStateWithLifecycle()
@@ -380,6 +364,7 @@ fun ServersScreen(
     var showDnsTunnel by remember { mutableStateOf(false) }
     var showMasterDns by remember { mutableStateOf(false) }
     var showOpenConnect by remember { mutableStateOf(false) }
+    var showWireGuard by remember { mutableStateOf(false) }
     var showIkev2 by remember { mutableStateOf(false) }
     var showSsh by remember { mutableStateOf(false) }
     var showSniSpoof by remember { mutableStateOf(false) }
@@ -416,59 +401,21 @@ fun ServersScreen(
         }
         when {
             active.isEmpty() -> if (showAllGroup) 0 else 1
-            else -> subscriptions.indexOfFirst { it.id == active }.takeIf { it >= 0 }?.plus(2)
+            else -> groups.indexOfFirst { it.id == active }.takeIf { it >= 0 }?.plus(2)
                 ?: if (showAllGroup) 0 else 1
         }
     }
 
     var groupIndex by rememberSaveable { mutableIntStateOf(activeGroupIndex()) }
-    var updatingSubId by remember { mutableStateOf<String?>(null) }
-    val openSubscription = subscriptions.getOrNull(groupIndex - 2)
-    var openSubscriptionId by remember { mutableStateOf(openSubscription?.id) }
-    LaunchedEffect(groupIndex) { openSubscriptionId = subscriptions.getOrNull(groupIndex - 2)?.id }
-    LaunchedEffect(subscriptions) {
-        val id = openSubscriptionId ?: return@LaunchedEffect
-        val index = subscriptions.indexOfFirst { it.id == id }
-        when {
-            index >= 0 && index + 2 != groupIndex -> groupIndex = index + 2
-            index < 0 -> groupIndex = activeGroupIndex()
-        }
-    }
-
-    fun afterUpdatePlan() = dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate.AfterUpdate(
-        test = autoTestAfterUpdate,
-        removeInvalid = autoRemoveInvalidAfterTest,
-        sort = autoSortAfterTest,
-        concurrency = realPingConcurrency,
-        delayUrl = delayTestUrl,
-        detectCountry = detectServerLocation,
-    )
-
-    fun updateSubscription(sub: dev.cluvex.zedsecure.domain.config.Subscription) {
-        if (updatingSubId != null) return
-        updatingSubId = sub.id
-        scope.launch {
-            repository.updateSubscription(sub.id)
-                .onSuccess {
-                    platform.toast(getString(Res.string.servers_imported, it))
-                    if (autoTestAfterUpdate) {
-                        dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate.startTest(repository, afterUpdatePlan())
-                    }
-                }
-                .onFailure { platform.toast(getString(Res.string.subs_failed)) }
-            updatingSubId = null
-        }
-    }
-
     LaunchedEffect(Unit) { groupIndex = activeGroupIndex() }
     LaunchedEffect(showAllGroup) {
         if (!showAllGroup && groupIndex == 0) groupIndex = activeGroupIndex()
     }
 
     val shown = when {
-        subscriptions.isEmpty() || groupIndex == 0 -> servers
+        groups.isEmpty() || groupIndex == 0 -> servers
         groupIndex == 1 -> servers.filter { it.subscriptionId.isEmpty() }
-        else -> subscriptions.getOrNull(groupIndex - 2)?.let { sub ->
+        else -> groups.getOrNull(groupIndex - 2)?.let { sub ->
             servers.filter { it.subscriptionId == sub.id }
         } ?: servers
     }
@@ -476,9 +423,9 @@ fun ServersScreen(
     val headerCount = shown.size
 
     val autoScope: String? = when {
-        subscriptions.isEmpty() || groupIndex == 0 -> null
+        groups.isEmpty() || groupIndex == 0 -> null
         groupIndex == 1 -> ""
-        else -> subscriptions.getOrNull(groupIndex - 2)?.id
+        else -> groups.getOrNull(groupIndex - 2)?.id
     }
     val autoId = AutoSelectIds.of(autoScope)
     val autoMembers = remember(profiles, autoScope) { repository.autoSelectMembers(autoScope) }
@@ -487,7 +434,7 @@ fun ServersScreen(
     val autoLabel = when (autoScope) {
         null -> stringResource(Res.string.auto_group_all)
         "" -> stringResource(Res.string.group_manual)
-        else -> subscriptions.firstOrNull { it.id == autoScope }?.name.orEmpty()
+        else -> groups.firstOrNull { it.id == autoScope }?.name.orEmpty()
     }
 
     var selecting by remember { mutableStateOf(false) }
@@ -553,7 +500,6 @@ fun ServersScreen(
                     onResult = { id, ms, cc -> repository.setPing(id, ms, cc, persist = false) },
                     flush = { repository.flushProfiles() },
 
-                    onFinished = { if (autoSortAfterTest) repository.sortByTestResults() },
                 )
             },
         )
@@ -575,34 +521,11 @@ fun ServersScreen(
                     onResult = { id, ms, cc -> repository.setPing(id, ms, cc, persist = false) },
                     flush = { repository.flushProfiles() },
 
-                    onFinished = {
-                        dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate
-                            .afterTest(repository, autoRemoveInvalidAfterTest, autoSortAfterTest)
-                    },
                 )
             },
         )
     }
     val overflowItems: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
-        dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-            text = stringResource(Res.string.subs_update_all),
-            icon = Res.drawable.ic_schedule,
-            glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Sync,
-            enabled = subscriptions.isNotEmpty() && !updating,
-            onClick = {
-                overflowOpen = false
-                updating = true
-
-                scope.launch(kotlinx.coroutines.Dispatchers.Default) {
-                    val n = repository.updateAllSubscriptions()
-                    updating = false
-                    toastRes(Res.string.subs_updated, n)
-                    if (autoTestAfterUpdate) {
-                        dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate.startTest(repository, afterUpdatePlan())
-                    }
-                }
-            },
-        )
         dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
             text = stringResource(Res.string.select_multiple),
             icon = Res.drawable.ic_check_circle,
@@ -706,12 +629,12 @@ fun ServersScreen(
                             )
                         }
                         dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-                            text = stringResource(Res.string.subs_title),
+                            text = stringResource(Res.string.groups_title),
                             icon = null,
                             glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Subscriptions,
                             onClick = {
                                 overflowOpen = false
-                                showSubs = true
+                                showGroups = true
                             },
                         )
                         dev.cluvex.zedsecure.ui.glass.ZedMenuDivider()
@@ -789,12 +712,12 @@ fun ServersScreen(
                                     )
                                 }
                                 dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-                                    text = stringResource(Res.string.subs_title),
+                                    text = stringResource(Res.string.groups_title),
                                     icon = null,
                                     glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Subscriptions,
                                     onClick = {
                                         overflowOpen = false
-                                        showSubs = true
+                                        showGroups = true
                                     },
                                 )
                                 dev.cluvex.zedsecure.ui.glass.ZedMenuDivider()
@@ -908,34 +831,19 @@ fun ServersScreen(
                     }
                 }
 
-                if (openSubscription != null) {
-                    if (updatingSubId == openSubscription.id) {
-                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        }
-                    } else {
-                        IconButton(onClick = { updateSubscription(openSubscription) }, enabled = updatingSubId == null) {
-                            Icon(
-                                painterResource(Res.drawable.ic_sync),
-                                contentDescription = stringResource(Res.string.subs_update),
-                            )
-                        }
-                    }
-                } else {
-                    IconButton(onClick = { showRealDelayNote = true }) {
-                        Icon(
-                            painterResource(Res.drawable.ic_info),
-                            contentDescription = stringResource(Res.string.real_delay_note_title),
-                        )
-                    }
+                IconButton(onClick = { showRealDelayNote = true }) {
+                    Icon(
+                        painterResource(Res.drawable.ic_info),
+                        contentDescription = stringResource(Res.string.real_delay_note_title),
+                    )
                 }
                 IconButton(
-                    onClick = { showSubs = true },
+                    onClick = { showGroups = true },
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
                 ) {
                     Icon(
                         painterResource(Res.drawable.ic_add_link),
-                        contentDescription = stringResource(Res.string.subs_title),
+                        contentDescription = stringResource(Res.string.groups_title),
                     )
                 }
                 Box {
@@ -983,35 +891,35 @@ fun ServersScreen(
                 }
             }
 
-            if (subscriptions.isEmpty() && modern) {
+            if (groups.isEmpty() && modern) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                     if (noir) {
                         dev.cluvex.zedsecure.ui.noir.NoirChip(
-                            label = stringResource(Res.string.subs_title),
+                            label = stringResource(Res.string.groups_title),
                             selected = false,
-                            onClick = { showSubs = true },
+                            onClick = { showGroups = true },
                             leading = dev.cluvex.zedsecure.ui.glass.GlassIcons.Subscriptions,
                             modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
                         )
                     } else if (glass) {
                         dev.cluvex.zedsecure.ui.glass.GlassGroupChip(
-                            label = stringResource(Res.string.subs_title),
+                            label = stringResource(Res.string.groups_title),
                             count = null,
                             selected = false,
-                            onClick = { showSubs = true },
+                            onClick = { showGroups = true },
                             modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
                         )
                     } else {
                         dev.cluvex.zedsecure.ui.bento.BentoChip(
-                            label = stringResource(Res.string.subs_title),
+                            label = stringResource(Res.string.groups_title),
                             selected = false,
-                            onClick = { showSubs = true },
+                            onClick = { showGroups = true },
                             modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
                         )
                     }
                 }
             }
-            if (subscriptions.isNotEmpty()) {
+            if (groups.isNotEmpty()) {
                 val counts = remember(servers) { servers.groupingBy { it.subscriptionId }.eachCount() }
 
                 val manualCount = counts[""] ?: 0
@@ -1050,31 +958,31 @@ fun ServersScreen(
                         item(key = "group-subs") {
                             if (noir) {
                                 dev.cluvex.zedsecure.ui.noir.NoirChip(
-                                    label = stringResource(Res.string.subs_title),
+                                    label = stringResource(Res.string.groups_title),
                                     selected = false,
-                                    onClick = { showSubs = true },
+                                    onClick = { showGroups = true },
                                     leading = dev.cluvex.zedsecure.ui.glass.GlassIcons.Subscriptions,
                                     modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
                                 )
                             } else if (glass) {
                                 dev.cluvex.zedsecure.ui.glass.GlassGroupChip(
-                                    label = stringResource(Res.string.subs_title),
+                                    label = stringResource(Res.string.groups_title),
                                     count = null,
                                     selected = false,
-                                    onClick = { showSubs = true },
+                                    onClick = { showGroups = true },
                                     modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
                                 )
                             } else {
                                 dev.cluvex.zedsecure.ui.bento.BentoChip(
-                                    label = stringResource(Res.string.subs_title),
+                                    label = stringResource(Res.string.groups_title),
                                     selected = false,
-                                    onClick = { showSubs = true },
+                                    onClick = { showGroups = true },
                                     modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
                                 )
                             }
                         }
                     }
-                    itemsIndexed(subscriptions, key = { _, sub -> sub.id }) { index, sub ->
+                    itemsIndexed(groups, key = { _, sub -> sub.id }) { index, sub ->
                         var menuOpen by remember { mutableStateOf(false) }
                         Box {
                             GroupTab(
@@ -1091,22 +999,12 @@ fun ServersScreen(
                                 containerColor = dev.cluvex.zedsecure.ui.glass.zedMenuContainer(),
                             ) {
                                 dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-                                    text = stringResource(Res.string.subs_update),
-                                    icon = Res.drawable.ic_sync,
-                                    glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Sync,
-                                    enabled = updatingSubId == null,
-                                    onClick = {
-                                        menuOpen = false
-                                        updateSubscription(sub)
-                                    },
-                                )
-                                dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-                                    text = stringResource(Res.string.subs_title),
+                                    text = stringResource(Res.string.groups_title),
                                     icon = Res.drawable.ic_edit,
                                     glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Pencil,
                                     onClick = {
                                         menuOpen = false
-                                        showSubs = true
+                                        showGroups = true
                                     },
                                 )
                             }
@@ -1119,7 +1017,7 @@ fun ServersScreen(
                 visible = selecting,
                 count = selected.size,
                 allSelected = selected.size == shownIds.size && shownIds.isNotEmpty(),
-                canMove = subscriptions.isNotEmpty(),
+                canMove = groups.isNotEmpty(),
                 onToggleAll = { selected = if (selected.size == shownIds.size) emptySet() else shownIds.toSet() },
                 onMove = { moveSelectionTo = true },
                 onDelete = { confirmDeleteSelection = true },
@@ -1158,7 +1056,7 @@ fun ServersScreen(
                         }
                         IconButton(
                             onClick = { moveSelectionTo = true },
-                            enabled = selected.isNotEmpty() && subscriptions.isNotEmpty(),
+                            enabled = selected.isNotEmpty() && groups.isNotEmpty(),
                         ) {
                             Icon(
                                 painterResource(Res.drawable.ic_add_link),
@@ -1188,16 +1086,16 @@ fun ServersScreen(
 
             val swipeLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
             val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
-            val groupSwipe = if (subscriptions.isEmpty()) {
+            val groupSwipe = if (groups.isEmpty()) {
                 Modifier
             } else {
-                Modifier.pointerInput(subscriptions.size, showAllGroup, swipeLtr) {
+                Modifier.pointerInput(groups.size, showAllGroup, swipeLtr) {
                     var travelled = 0f
                     detectHorizontalDragGestures(
                         onDragStart = { _: androidx.compose.ui.geometry.Offset -> travelled = 0f },
                         onDragEnd = {
                             val lowest = if (showAllGroup) 0 else 1
-                            val highest = subscriptions.size + 1
+                            val highest = groups.size + 1
                             val forward = if (swipeLtr) travelled <= -swipeThreshold else travelled >= swipeThreshold
                             val back = if (swipeLtr) travelled >= swipeThreshold else travelled <= -swipeThreshold
                             when {
@@ -1275,10 +1173,10 @@ fun ServersScreen(
                     val onDelete = {
                         if (confirmRemove) deleteTarget = profile else repository.remove(profile.id)
                     }
-                    val subscriptionName = subscriptions.firstOrNull { it.id == profile.subscriptionId }?.name
+                    val subscriptionName = groups.firstOrNull { it.id == profile.subscriptionId }?.name
                     if (noir) {
                         val typeLabel = if (profile.isCustom) stringResource(Res.string.servers_custom_config) else profile.transportLabel
-                        val moveGroup = if (subscriptions.isNotEmpty()) onMoveGroup else null
+                        val moveGroup = if (groups.isNotEmpty()) onMoveGroup else null
                         dev.cluvex.zedsecure.ui.noir.NoirServersRow(
                             profile = profile,
                             detail = if (groupIndex == 0 && subscriptionName != null) {
@@ -1442,49 +1340,6 @@ fun ServersScreen(
                             },
                         ),
                     ) {
-                        if (noir && openSubscription != null) {
-                            item(key = "provider-${openSubscription.id}", span = { GridItemSpan(maxLineSpan) }) {
-                                dev.cluvex.zedsecure.ui.noir.NoirServersProviderCard(
-                                    sub = openSubscription,
-                                    serverCount = shown.size,
-                                    updatedAgo = dev.cluvex.zedsecure.ui.bento.bentoUpdatedAgo(openSubscription.lastUpdated),
-                                    updating = updatingSubId == openSubscription.id,
-                                    onUpdate = { updateSubscription(openSubscription) },
-                                    onManage = { showSubs = true },
-                                    onOpenUrl = { platform.openUri(it) },
-                                    modifier = Modifier.padding(bottom = 8.dp),
-                                )
-                            }
-                        }
-                        if (glass && openSubscription != null) {
-                            item(key = "provider-${openSubscription.id}", span = { GridItemSpan(maxLineSpan) }) {
-                                dev.cluvex.zedsecure.ui.glass.GlassProviderCard(
-                                    sub = openSubscription,
-                                    serverCount = shown.size,
-                                    updatedAgo = dev.cluvex.zedsecure.ui.bento.bentoUpdatedAgo(openSubscription.lastUpdated),
-                                    updating = updatingSubId == openSubscription.id,
-                                    animate = !reduceMotion,
-                                    onUpdate = { updateSubscription(openSubscription) },
-                                    onManage = { showSubs = true },
-                                    onOpenUrl = { platform.openUri(it) },
-                                    modifier = Modifier.padding(bottom = 12.dp),
-                                )
-                            }
-                        }
-                        if (bento && openSubscription != null) {
-                            item(key = "provider-${openSubscription.id}", span = { GridItemSpan(maxLineSpan) }) {
-                                dev.cluvex.zedsecure.ui.bento.BentoProviderCard(
-                                    sub = openSubscription,
-                                    serverCount = shown.size,
-                                    updatedAgo = dev.cluvex.zedsecure.ui.bento.bentoUpdatedAgo(openSubscription.lastUpdated),
-                                    updating = updatingSubId == openSubscription.id,
-                                    onUpdate = { updateSubscription(openSubscription) },
-                                    onManage = { showSubs = true },
-                                    onOpenUrl = { platform.openUri(it) },
-                                    modifier = Modifier.padding(bottom = 8.dp),
-                                )
-                            }
-                        }
                         if (autoMembers.size >= 2) {
                             item(key = "auto-select", span = { GridItemSpan(maxLineSpan) }) {
                                 AutoSelectCard(
@@ -1729,6 +1584,10 @@ fun ServersScreen(
                 showAddSheet = false
                 showOpenConnect = true
             },
+            onWireGuard = {
+                showAddSheet = false
+                showWireGuard = true
+            },
             onIkev2 = {
                 showAddSheet = false
                 showIkev2 = true
@@ -1761,7 +1620,7 @@ fun ServersScreen(
             },
             onSubscription = {
                 showAddSheet = false
-                showSubs = true
+                showGroups = true
             },
         )
     }
@@ -1822,6 +1681,18 @@ fun ServersScreen(
                 showOpenConnect = false
                 repository.addOpenConnect(settings, name)
                 onServerActivated()
+            },
+        )
+    }
+
+    if (showWireGuard) {
+        WireGuardSheet(
+            onDismiss = { showWireGuard = false },
+            onSave = { link ->
+                showWireGuard = false
+                repository.importText(link)
+                    .onSuccess { toastRes(Res.string.servers_imported, it) }
+                    .onFailure { toastImportFailure(it) }
             },
         )
     }
@@ -1897,10 +1768,10 @@ fun ServersScreen(
         )
     }
 
-    if (showSubs) {
-        SubscriptionsSheet(
+    if (showGroups) {
+        GroupsSheet(
             repository = repository,
-            onDismiss = { showSubs = false },
+            onDismiss = { showGroups = false },
         )
     }
 
@@ -2299,7 +2170,7 @@ fun ServersScreen(
             text = {
                 Column {
                     listOf("" to stringResource(Res.string.groups_manual)).plus(
-                        subscriptions.map { it.id to it.name },
+                        groups.map { it.id to it.name },
                     ).forEach { (id, label) ->
                         TextButton(
                             onClick = {
@@ -2355,7 +2226,7 @@ fun ServersScreen(
             text = {
                 Column {
                     listOf("" to stringResource(Res.string.groups_manual)).plus(
-                        subscriptions.map { it.id to it.name },
+                        groups.map { it.id to it.name },
                     ).forEach { (id, label) ->
                         TextButton(
                             onClick = {
@@ -2678,6 +2549,7 @@ private fun AddServerSheet(
     onDnsTunnel: () -> Unit,
     onMasterDns: () -> Unit,
     onOpenConnect: () -> Unit,
+    onWireGuard: () -> Unit,
     onIkev2: () -> Unit,
     onTor: () -> Unit,
     onSsh: () -> Unit,
@@ -2690,14 +2562,14 @@ private fun AddServerSheet(
     if (dev.cluvex.zedsecure.ui.noir.Noir.active) {
         dev.cluvex.zedsecure.ui.noir.NoirServersAddSheet(
             onDismiss, onPasteLink, onImportFile, onScanQr, onScanQrImage, onManual, onCustom, onPsiphon, onDnsTunnel,
-            onMasterDns, onOpenConnect, onIkev2, onTor, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription,
+            onMasterDns, onOpenConnect, onWireGuard, onIkev2, onTor, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription,
         )
         return
     }
     if (dev.cluvex.zedsecure.ui.glass.Glass.active) {
         GlassAddServerSheet(
             onDismiss, onPasteLink, onImportFile, onScanQr, onScanQrImage, onManual, onCustom, onPsiphon, onDnsTunnel,
-            onMasterDns, onOpenConnect, onIkev2, onTor, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription,
+            onMasterDns, onOpenConnect, onWireGuard, onIkev2, onTor, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription,
         )
         return
     }
@@ -2719,6 +2591,7 @@ private fun AddServerSheet(
 
             OptionGroup(Res.string.add_group_vpn)
             Option(Res.drawable.ic_lock, Res.string.openconnect_add_title, onOpenConnect)
+            Option(Res.drawable.ic_lock, Res.string.wireguard_add_title, onWireGuard)
         }
     }
 }
@@ -2736,6 +2609,7 @@ private fun GlassAddServerSheet(
     onDnsTunnel: () -> Unit,
     onMasterDns: () -> Unit,
     onOpenConnect: () -> Unit,
+    onWireGuard: () -> Unit,
     onIkev2: () -> Unit,
     onTor: () -> Unit,
     onSsh: () -> Unit,
@@ -2759,6 +2633,7 @@ private fun GlassAddServerSheet(
         }
         dev.cluvex.zedsecure.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_vpn)) {
             dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.openconnect_add_title), ios.indigo(false), icons.LockShield, onOpenConnect)
+            dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.wireguard_add_title), ios.teal(false), icons.LockShield, onWireGuard)
         }
     }
 }

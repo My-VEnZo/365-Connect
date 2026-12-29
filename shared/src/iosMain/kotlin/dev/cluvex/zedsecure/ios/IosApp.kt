@@ -18,7 +18,6 @@ import dev.cluvex.zedsecure.core.VpnManager
 import dev.cluvex.zedsecure.crypto.ZsxLegacyException
 import dev.cluvex.zedsecure.data.assets.GeoAutoFetch
 import dev.cluvex.zedsecure.data.config.ConfigRepository
-import dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate
 import dev.cluvex.zedsecure.data.net.PingService
 import dev.cluvex.zedsecure.domain.config.DeepLinkParser
 import dev.cluvex.zedsecure.domain.config.RoutingMigration
@@ -82,12 +81,6 @@ object IosApp {
         RoutingMigration.matchGeoSource(settings.settings.value, systemRegion())?.let { matched -> settings.update { matched } }
         GeoAutoFetch.start(background, IosGeoAssets, settings.settings)
         background.launch { GeoAutoFetch.ready.collect { IosVpn.reconnectIfRunning() } }
-        background.launch {
-            while (true) {
-                runCatching { SubscriptionAutoUpdate.runDue(configRepository, settings.settings.value) }
-                delay(15 * 60 * 1000L)
-            }
-        }
     }
 
     fun onTunnelStatus(status: Int, message: String?) = IosVpn.onStatus(status, message)

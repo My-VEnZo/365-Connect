@@ -1,6 +1,6 @@
 package dev.cluvex.zedsecure.domain.model
 
-enum class NavTab { Home, Servers, Subscriptions, Vault, SpeedTest, Map, Logs, Routing, Apps, Settings }
+enum class NavTab { Home, Servers, Vault, SpeedTest, Map, Logs, Routing, Apps, Settings }
 
 object NavTabs {
     const val MAX = 5

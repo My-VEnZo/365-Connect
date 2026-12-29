@@ -91,7 +91,6 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.cluvex.zedsecure.core.ConnectionFault
 import dev.cluvex.zedsecure.data.net.NetworkInfo
-import dev.cluvex.zedsecure.domain.config.Subscription
 import dev.cluvex.zedsecure.domain.model.ConnectionState
 import dev.cluvex.zedsecure.domain.model.NoirBlock
 import dev.cluvex.zedsecure.domain.model.NoirDensity
@@ -101,7 +100,6 @@ import dev.cluvex.zedsecure.platform.fmtLatin
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.ui.bento.BentoActiveServer
 import dev.cluvex.zedsecure.ui.bento.BentoServerPick
-import dev.cluvex.zedsecure.ui.bento.bentoUpdatedAgo
 import dev.cluvex.zedsecure.ui.components.NoteText
 import dev.cluvex.zedsecure.ui.connection.ConnectionUiState
 import dev.cluvex.zedsecure.ui.format.ltrIsolate
@@ -489,13 +487,7 @@ internal fun NoirHome(
                                         modifier = Modifier.rise(order),
                                     )
                                 }
-                                NoirBlock.Plan -> {
-                                    val sub = active?.subscription?.takeIf { it.used != null || it.expireAt != null }
-                                    if (sub != null) {
-                                        Spacer(Modifier.height(20.dp))
-                                        PlanBlock(sub, onBrowseConfigs, Modifier.rise(order))
-                                    }
-                                }
+                                else -> Unit
                             }
                         }
                     }
@@ -1182,94 +1174,6 @@ private fun BrowseRow(onClick: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text3, modifier = Modifier.size(14.dp))
-    }
-}
-
-@Composable
-private fun PlanBlock(sub: Subscription, onClick: () -> Unit, modifier: Modifier) {
-    val c = Noir.colors
-    val motion = Noir.motion
-    val now = currentTimeMillis()
-    val used = sub.used
-    val total = sub.total
-    val fraction = if (used != null && total != null && total > 0) {
-        (used.toDouble() / total).toFloat().coerceIn(0f, 1f)
-    } else {
-        null
-    }
-    val expireAt = sub.expireAt
-    val expired = expireAt != null && expireAt <= now
-    val daysLeft = expireAt?.let { ((it - now) / 86_400_000L).toInt() }
-    val exhausted = fraction != null && fraction >= 1f
-    val usageText = when {
-        used != null && total != null -> stringResource(
-            Res.string.subs_usage,
-            ltrIsolate(NoirHomeFormat.bytes(used)),
-            ltrIsolate(NoirHomeFormat.bytes(total)),
-        )
-        used != null -> stringResource(Res.string.subs_usage_unlimited, ltrIsolate(NoirHomeFormat.bytes(used)))
-        else -> null
-    }
-    val expiryText = when {
-        expired -> stringResource(Res.string.subs_expired)
-        exhausted -> stringResource(Res.string.subs_quota_exhausted)
-        daysLeft == null -> null
-        daysLeft <= 0 -> stringResource(Res.string.subs_expires_today)
-        daysLeft == 1 -> stringResource(Res.string.subs_one_day_left)
-        else -> stringResource(Res.string.subs_days_left, daysLeft)
-    }
-    if (usageText == null && expiryText == null) return
-    val alert = expired || exhausted || (daysLeft != null && daysLeft <= 3) || (fraction != null && fraction >= 0.9f)
-    val updated = bentoUpdatedAgo(sub.lastUpdated)
-    val filled by animateFloatAsState(fraction ?: 0f, motion.tween(900, RiseEase), label = "noir-plan-fill")
-    NoirCard(
-        modifier = modifier.fillMaxWidth(),
-        onClick = onClick,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                Modifier.size(38.dp).clip(CircleShape).background(c.raised2),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(GlassIcons.Link, contentDescription = null, tint = c.text, modifier = Modifier.size(16.dp))
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    sub.title?.takeIf { it.isNotBlank() } ?: sub.name,
-                    style = NoirType.label(15.sp, FontWeight.SemiBold),
-                    color = c.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (updated != null) {
-                    Text(updated, style = NoirType.caption(12.sp), color = c.text3, maxLines = 1)
-                }
-            }
-            if (expiryText != null) {
-                NoirBadge(
-                    expiryText,
-                    color = if (alert) c.bad else c.text2,
-                    container = if (alert) c.bad.copy(alpha = 0.14f) else c.raised2,
-                )
-            }
-        }
-        if (fraction != null) {
-            val tone = if (fraction >= 0.9f) c.bad else c.chalk
-            Box(Modifier.fillMaxWidth().height(6.dp).clip(NoirShapes.pill).background(c.raised3)) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(max(filled, 0.02f))
-                        .fillMaxHeight()
-                        .clip(NoirShapes.pill)
-                        .background(tone),
-                )
-            }
-        }
-        if (usageText != null) {
-            Text(usageText, style = NoirType.body(13.5.sp), color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
     }
 }
 
