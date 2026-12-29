@@ -451,7 +451,7 @@ private fun NoirSettingsAppCard(onClick: () -> Unit, modifier: Modifier) {
         }
         Column(Modifier.weight(1f)) {
             Text(
-                stringResource(Res.string.app_name),
+                stringResource(Res.string.brand_short),
                 style = NoirType.title(20.sp),
                 color = c.text,
                 maxLines = 1,

@@ -35,7 +35,6 @@ import dev.cluvex.zedsecure.ui.bento.BentoToneKind
 import dev.cluvex.zedsecure.ui.bento.BentoType
 import dev.cluvex.zedsecure.ui.glass.Glass
 import dev.cluvex.zedsecure.ui.glass.GlassType
-import dev.cluvex.zedsecure.ui.glass.GlassZMark
 import dev.cluvex.zedsecure.ui.glass.glassCell
 import dev.cluvex.zedsecure.ui.glass.glassHighlight
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
@@ -81,7 +80,7 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
 
 @Composable
 private fun AboutHero() {
-    val name = stringResource(Res.string.app_name)
+    val name = stringResource(Res.string.brand_short)
     val version = stringResource(Res.string.about_version, AppInfo.versionName)
     val builtOn = stringResource(Res.string.about_built_on)
     when {
@@ -105,23 +104,15 @@ private fun GlassHero(name: String, version: String, builtOn: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(
-            Modifier
+        Image(
+            painterResource(Res.drawable.brand_logo),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier
                 .size(96.dp)
                 .shadow(14.dp, tile, clip = false, ambientColor = Color(0xFFC7F24E).copy(alpha = 0.5f), spotColor = Color(0xFFC7F24E).copy(alpha = 0.5f))
-                .clip(tile)
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color(0xFFDDFB86),
-                        0.6f to Color(0xFFC7F24E),
-                        1f to Color(0xFFB6E23B),
-                    ),
-                )
-                .glassHighlight(tile, Color.White.copy(alpha = 0.7f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            GlassZMark(Color(0xFF15170B), Modifier.size(62.dp))
-        }
+                .clip(tile),
+        )
         Box(Modifier.size(6.dp))
         Text(name, style = GlassType.title2().copy(fontSize = 26.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold), color = c.label)
         Text(version, style = GlassType.headline(), color = c.label2)

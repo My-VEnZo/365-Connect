@@ -320,7 +320,7 @@
     <string name="group_manual">手动</string>
 
     <string name="about_version">版本 %1$s</string>
-    <string name="about_built_on">基于 Xray 与 sing-box 核心构建，并集成 Psiphon、Tor、Snowflake、obfs4、Conjure、DNSTT、VayDNS、MasterDNS、AmneziaWG、OpenVPN、OpenConnect 与 IKEv2。</string>
+    <string name="about_built_on">仅支持 OpenVPN 与 OpenConnect。</string>
     <string name="about_telegram">Telegram 频道</string>
     <string name="about_github">GitHub</string>
     <string name="about_source_title">开源核心</string>

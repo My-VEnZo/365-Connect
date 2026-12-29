@@ -12,8 +12,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import org.jetbrains.compose.resources.painterResource
 import dev.cluvex.zedsecure.shared.resources.Res
+import dev.cluvex.zedsecure.shared.resources.brand_logo
 import dev.cluvex.zedsecure.shared.resources.brand_mark
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -22,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
@@ -30,6 +34,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -225,11 +230,36 @@ fun GlassZControl(
             .clickable(source, null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Image(
-            painter = painterResource(Res.drawable.brand_mark),
-            contentDescription = null,
-            modifier = Modifier.size(width, height),
-        )
+        // The ring tells the state apart: green connected, amber working, grey off.
+        val ringTarget = when (phase) {
+            GlassZPhase.On -> Color(0xFF37E06B)
+            GlassZPhase.Busy -> Color(0xFFF2B03C)
+            GlassZPhase.Off -> Color(0xFF8E8E93).copy(alpha = 0.55f)
+        }
+        val ringColor by animateColorAsState(ringTarget, tween(450), label = "z-ring")
+        val tileShape = RoundedCornerShape(width * 0.26f)
+        Box(
+            Modifier
+                .size(width)
+                .shadow(
+                    if (phase == GlassZPhase.On) 22.dp else 10.dp,
+                    tileShape,
+                    clip = false,
+                    ambientColor = ringColor.copy(alpha = 0.55f),
+                    spotColor = ringColor.copy(alpha = 0.55f),
+                )
+                .clip(tileShape)
+                .border(3.dp, ringColor, tileShape)
+                .padding(7.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(Res.drawable.brand_logo),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(width * 0.16f)),
+            )
+        }
     }
 }
 
@@ -296,20 +326,16 @@ private fun rememberZMotion(animate: Boolean, busy: Boolean): ZMotion {
     return remember(caust, shine, scan, trace, breathe) { ZMotion(caust, shine, scan, trace, breathe) }
 }
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun GlassZMark(color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val s = minOf(size.width / ZW, size.height / ZH)
-        val dx = (size.width - ZW * s) / 2f
-        val dy = (size.height - ZH * s) / 2f
-        withTransform({
-            translate(dx, dy)
-            scale(s, s, Offset.Zero)
-            translate(-ZX, -ZY)
-        }) {
-            drawPath(ZedPath, color)
-        }
-    }
+    // Every brand spot uses the uploaded logo art, not a redrawn shape.
+    Image(
+        painter = painterResource(Res.drawable.brand_logo),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier.clip(RoundedCornerShape(26)),
+    )
 }
 
 @Composable

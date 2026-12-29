@@ -702,25 +702,15 @@ private fun GlassAppCard(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        androidx.compose.foundation.layout.Box(
-            Modifier
-                .size(56.dp)
-                .clip(shape)
-                .background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to androidx.compose.ui.graphics.Color(0xFFDDFB86),
-                        0.6f to androidx.compose.ui.graphics.Color(0xFFC7F24E),
-                        1f to androidx.compose.ui.graphics.Color(0xFFB6E23B),
-                    ),
-                )
-                .glassHighlight(shape, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            dev.cluvex.zedsecure.ui.glass.GlassZMark(androidx.compose.ui.graphics.Color(0xFF15170B), Modifier.size(36.dp))
-        }
+        androidx.compose.foundation.Image(
+            painter = org.jetbrains.compose.resources.painterResource(Res.drawable.brand_logo),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.size(56.dp).clip(shape),
+        )
         androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
             androidx.compose.material3.Text(
-                stringResource(Res.string.app_name),
+                stringResource(Res.string.brand_short),
                 style = dev.cluvex.zedsecure.ui.glass.GlassType.title2().copy(fontSize = 20.sp, lineHeight = 25.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
                 color = c.label,
             )

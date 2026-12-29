@@ -320,7 +320,7 @@
     <string name="group_manual">Вручную</string>
 
     <string name="about_version">Версия %1$s</string>
-    <string name="about_built_on">Построено на ядрах Xray и sing-box, вместе с Psiphon, Tor, Snowflake, obfs4, Conjure, DNSTT, VayDNS, MasterDNS, AmneziaWG, OpenVPN, OpenConnect и IKEv2.</string>
+    <string name="about_built_on">Работает только с OpenVPN и OpenConnect.</string>
     <string name="about_telegram">Канал в Telegram</string>
     <string name="about_github">GitHub</string>
     <string name="about_source_title">Открытое ядро</string>

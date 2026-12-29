@@ -16,7 +16,7 @@ Run from the repository root:  python3 tools/make_brand_assets.py
 """
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND = ROOT / "app" / "branding"
@@ -46,6 +46,13 @@ def square(img: Image.Image) -> Image.Image:
             (img.height + side) // 2,
         )
     )
+
+
+def trim(img: Image.Image) -> Image.Image:
+    """Cut the transparent border so the art fills the square edge to edge."""
+    box = img.getchannel("A").getbbox()
+    art = img.crop(box) if box else img
+    return square(art)
 
 
 def round_mask(size: int) -> Image.Image:
@@ -79,8 +86,25 @@ def mark_alpha(mark: Image.Image, size: int, color: tuple[int, int, int, int]) -
     return out
 
 
+FONT = RES / "font" / "interdisplay_bold.ttf"
+
+
+def wordmark(size: int) -> Image.Image:
+    """Plain white "365" used as the status-bar / notification icon."""
+    font = ImageFont.truetype(str(FONT), int(size * 0.86))
+    probe = Image.new("L", (size * 4, size * 2), 0)
+    ImageDraw.Draw(probe).text((size, size), "365", font=font, fill=255)
+    box = probe.getbbox()
+    art = probe.crop(box)
+    art.thumbnail((int(size * 0.92), int(size * 0.7)), Image.LANCZOS)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    solid = Image.new("RGBA", art.size, (255, 255, 255, 255))
+    out.paste(solid, ((size - art.width) // 2, (size - art.height) // 2), art)
+    return out
+
+
 def main() -> None:
-    logo = square(Image.open(BRAND / "logo.png").convert("RGBA"))
+    logo = trim(Image.open(BRAND / "logo.png").convert("RGBA"))
     mark = keyed(Image.open(BRAND / "mark.png"))
 
     for density, (legacy, fg) in DENSITIES.items():
@@ -96,16 +120,16 @@ def main() -> None:
         rounded.putalpha(round_mask(legacy))
         rounded.save(folder / "ic_launcher_round.png")
 
+        # Full-bleed foreground: the logo fills the whole adaptive canvas,
+        # so the launcher never shows a dark plate around it.
         canvas = Image.new("RGBA", (fg, fg), (0, 0, 0, 0))
-        art = scaled(logo, int(fg * 0.72))
-        offset = (fg - art.width) // 2
-        canvas.paste(art, (offset, offset), art)
+        canvas.paste(scaled(logo, fg), (0, 0), scaled(logo, fg))
         canvas.save(folder / "ic_launcher_fg.png")
 
         mark_alpha(mark, int(fg * 0.72), (255, 255, 255, 255)).save(folder / "ic_launcher_mono.png")
 
     NODPI.mkdir(parents=True, exist_ok=True)
-    mark_alpha(mark, 216, (255, 255, 255, 255)).save(NODPI / "ic_mark_365.png")
+    wordmark(144).save(NODPI / "ic_mark_365.png")
 
     COMPOSE.mkdir(parents=True, exist_ok=True)
     scaled(logo, 512).save(COMPOSE / "brand_logo.png")
