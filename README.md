@@ -21,8 +21,8 @@ Get the newest files from the [Releases](https://github.com/My-VEnZo/365-Connect
 | System | File |
 |---|---|
 | Android 7.0 and newer | `365-Connect-<version>-arm64-v8a.apk`, `armeabi-v7a.apk`, `x86.apk`, `x86_64.apk` |
-| Windows 10 and 11 (64-bit) | `365-Connect-<version>.msi` |
-| macOS 12 and newer (Apple Silicon and Intel) | `365-Connect-<version>.dmg` |
+| Windows 10 and 11 (64-bit) | `365Connect-<version>.msi` |
+| macOS 12 and newer (Apple Silicon) | `365Connect-<version>.dmg` |
 
 Install the file for your system and open it. Android may ask you to allow
 install from this source. Windows may show a SmartScreen warning: choose
