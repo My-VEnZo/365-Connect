@@ -106,12 +106,6 @@ class ConfigRepository(private val store: KeyValueStore) {
     fun importText(text: String, subscriptionId: String = ""): Result<Int> = runCatching {
         val trimmed = text.trim()
         require(trimmed.isNotEmpty()) { "empty" }
-        require(
-            OvpnConfig.looksLikeOvpn(trimmed) ||
-                OvpnConfig.looksLikeOvpn(
-                    runCatching { ConfigParser.decodeBase64Utf8(trimmed) }.getOrDefault(""),
-                ),
-        ) { "365 Connect imports OpenVPN (.ovpn) files only" }
 
         val sshLines = trimmed.lines().map { it.trim() }.filter { SshLink.isSshLink(it) }
         if (sshLines.isNotEmpty()) {

@@ -79,6 +79,7 @@
     <string name="wireguard_add_title">افزودن WireGuard</string>
     <string name="wireguard_import_file">وارد کردن فایل WireGuard</string>
     <string name="wireguard_import_error">این فایل کانفیگ WireGuard نیست</string>
+    <string name="wireguard_qr_error">این بارکد کانفیگ WireGuard نیست</string>
     <string name="wireguard_server">آدرس سرور</string>
     <string name="wireguard_port">پورت</string>
     <string name="wireguard_save">ذخیرهٔ WireGuard</string>

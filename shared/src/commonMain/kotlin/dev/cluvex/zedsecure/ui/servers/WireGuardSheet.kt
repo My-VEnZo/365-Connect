@@ -4,6 +4,7 @@ package dev.cluvex.zedsecure.ui.servers
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,10 +18,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,10 +34,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import dev.cluvex.zedsecure.domain.config.AmneziaLink
+import dev.cluvex.zedsecure.domain.config.AwgConfig
 import dev.cluvex.zedsecure.domain.config.ConfigParser
+import dev.cluvex.zedsecure.domain.config.CustomConfig
 import dev.cluvex.zedsecure.domain.config.Protocol
 import dev.cluvex.zedsecure.domain.config.ServerConfig
 import dev.cluvex.zedsecure.domain.config.ShareLink
+import dev.cluvex.zedsecure.domain.config.SingBoxJson
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
@@ -45,6 +50,39 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private fun parseWireguardText(text: String): ServerConfig? {
+    val raw = text.trim()
+    if (raw.isEmpty()) return null
+    if (ConfigParser.looksLikeWireguardConf(raw)) {
+        runCatching { ConfigParser.parseWireguardConf(raw) }.getOrNull()?.let { return it }
+    }
+    val decoded = runCatching { ConfigParser.decodeBase64Utf8(raw) }.getOrNull()?.trim().orEmpty()
+    if (decoded.isNotEmpty() && ConfigParser.looksLikeWireguardConf(decoded)) {
+        runCatching { ConfigParser.parseWireguardConf(decoded) }.getOrNull()?.let { return it }
+    }
+    val amneziaConf = runCatching { AmneziaLink.extractWireguardConf(raw) }.getOrNull()
+        ?: decoded.takeIf { it.isNotEmpty() }?.let { runCatching { AmneziaLink.extractWireguardConf(it) }.getOrNull() }
+    if (!amneziaConf.isNullOrBlank()) {
+        runCatching { ConfigParser.parseWireguardConf(amneziaConf) }.getOrNull()?.let { return it }
+    }
+    for (candidate in listOf(raw, decoded)) {
+        if (candidate.isBlank()) continue
+        val scheme = candidate.substringBefore("://", "").lowercase()
+        if (scheme in WG_SCHEMES) {
+            runCatching { ConfigParser.parse(candidate) }.getOrNull()?.let { return it }
+        }
+    }
+    return null
+}
+
+private fun isWireguardJson(text: String): Boolean {
+    if (!text.contains("wireguard", ignoreCase = true)) return false
+    return runCatching { CustomConfig.looksLikeCustomJson(text) }.getOrDefault(false) ||
+        runCatching { SingBoxJson.shapeOf(text) != SingBoxJson.Shape.None }.getOrDefault(false)
+}
+
+private val WG_SCHEMES = setOf("wireguard", "wg", "awg", "amneziawg")
 
 @Composable
 fun WireGuardSheet(
@@ -66,7 +104,9 @@ fun WireGuardSheet(
     var mtu by remember { mutableStateOf("") }
     var keepalive by remember { mutableStateOf("") }
     var reserved by remember { mutableStateOf("") }
+    var awg by remember { mutableStateOf(AwgConfig()) }
     var importError by remember { mutableStateOf(false) }
+    var qrError by remember { mutableStateOf(false) }
 
     val valid = server.isNotBlank() && privateKey.isNotBlank() && peerPublicKey.isNotBlank()
 
@@ -74,10 +114,45 @@ fun WireGuardSheet(
         .map { it.trim() }
         .filter { it.isNotEmpty() }
 
+    fun fill(parsed: ServerConfig) {
+        name = parsed.remark
+        server = parsed.address
+        port = parsed.port.toString()
+        privateKey = parsed.secretKey
+        peerPublicKey = parsed.peerPublicKey
+        preSharedKey = parsed.preSharedKey.orEmpty()
+        localAddresses = parsed.localAddresses.joinToString(", ")
+        allowedIps = parsed.allowedIps.joinToString(", ")
+        dns = parsed.dnsServers.joinToString(", ")
+        mtu = parsed.wireguardMtu?.toString().orEmpty()
+        keepalive = parsed.wireguardKeepalive?.toString().orEmpty()
+        reserved = parsed.reserved.orEmpty()
+        awg = parsed.awg
+    }
+
+    fun acceptText(text: String, fallbackName: String = ""): Boolean {
+        val parsed = parseWireguardText(text)
+        if (parsed != null) {
+            if (parsed.remark.isBlank() && fallbackName.isNotBlank()) {
+                fill(parsed.copy(remark = fallbackName))
+            } else {
+                fill(parsed)
+            }
+            importError = false
+            qrError = false
+            return true
+        }
+        if (isWireguardJson(text)) {
+            onSave(text.trim())
+            return true
+        }
+        return false
+    }
+
     fun save() {
         if (!valid) return
         val config = ServerConfig(
-            protocol = Protocol.WIREGUARD,
+            protocol = if (awg.isEmpty) Protocol.WIREGUARD else Protocol.AMNEZIAWG,
             remark = name.trim().ifBlank { server.trim() },
             address = server.trim(),
             port = port.toIntOrNull() ?: 51820,
@@ -90,6 +165,7 @@ fun WireGuardSheet(
             reserved = reserved.trim().ifBlank { null },
             wireguardMtu = mtu.trim().toIntOrNull(),
             wireguardKeepalive = ConfigParser.keepaliveSeconds(keepalive),
+            awg = awg,
         )
         onSave(ShareLink.build(config))
     }
@@ -118,26 +194,8 @@ fun WireGuardSheet(
                         importError = false
                         val picked = platform.pickFileBytes() ?: return@launch
                         val text = picked.bytes.decodeToString()
-                        val parsed = runCatching {
-                            if (!ConfigParser.looksLikeWireguardConf(text)) error("not wireguard")
-                            ConfigParser.parseWireguardConf(text, remark = picked.name.substringBeforeLast('.'))
-                        }.getOrNull()
-                        if (parsed == null) {
-                            importError = true
-                            return@launch
-                        }
-                        name = parsed.remark
-                        server = parsed.address
-                        port = parsed.port.toString()
-                        privateKey = parsed.secretKey
-                        peerPublicKey = parsed.peerPublicKey
-                        preSharedKey = parsed.preSharedKey.orEmpty()
-                        localAddresses = parsed.localAddresses.joinToString(", ")
-                        allowedIps = parsed.allowedIps.joinToString(", ")
-                        dns = parsed.dnsServers.joinToString(", ")
-                        mtu = parsed.wireguardMtu?.toString().orEmpty()
-                        keepalive = parsed.wireguardKeepalive?.toString().orEmpty()
-                        reserved = parsed.reserved.orEmpty()
+                        val ok = acceptText(text, fallbackName = picked.name.substringBeforeLast('.'))
+                        if (!ok) importError = true
                     }
                 },
                 shape = RoundedCornerShape(16.dp),
@@ -147,9 +205,47 @@ fun WireGuardSheet(
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.wireguard_import_file), fontWeight = FontWeight.SemiBold)
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        qrError = false
+                        platform.scanQrCode { text ->
+                            if (text != null && !acceptText(text)) qrError = true
+                        }
+                    },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(painterResource(Res.drawable.ic_qr_code_2), null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(Res.string.servers_add_scan_qr))
+                }
+                OutlinedButton(
+                    onClick = {
+                        qrError = false
+                        platform.scanQrFromImage { text ->
+                            if (text != null && !acceptText(text)) qrError = true
+                        }
+                    },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(Res.string.servers_add_scan_image))
+                }
+            }
             if (importError) {
                 Text(
                     stringResource(Res.string.wireguard_import_error),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            if (qrError) {
+                Text(
+                    stringResource(Res.string.wireguard_qr_error),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )

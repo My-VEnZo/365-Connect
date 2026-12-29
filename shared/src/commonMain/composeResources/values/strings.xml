@@ -69,6 +69,7 @@
     <string name="wireguard_add_title">Add WireGuard</string>
     <string name="wireguard_import_file">Import WireGuard file</string>
     <string name="wireguard_import_error">This file is not a WireGuard config</string>
+    <string name="wireguard_qr_error">This QR code is not a WireGuard config</string>
     <string name="wireguard_server">Server address</string>
     <string name="wireguard_port">Port</string>
     <string name="wireguard_save">Save WireGuard</string>

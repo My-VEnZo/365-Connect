@@ -1,12 +1,12 @@
 {
-  "version": "1.3.5",
-  "notes": "### What's new\n\n- ✅ All subscription-link features are removed: no subscription tab, no subscription URL import, no auto-update, no quota cards.\n- ✅ WireGuard is back: use the new Add WireGuard button to import a .conf file or enter the keys and address by hand.\n- ✅ The Subscriptions tab is now Groups: only your own groups remain.\n- ✅ Update check works now that the GitHub repository is public.\n- ✅ New universal APK for every phone and ROM.",
+  "version": "1.3.6",
+  "notes": "### What's new\n\n- ✅ WireGuard import works again: the same parser and WireGuard core as ZedSecure now handle .conf files and links. AmneziaWG parameters are kept too.\n- ✅ Add WireGuard with a QR code: scan the barcode with the camera or pick it from an image.\n- ✅ Xray and sing-box JSON configs that use WireGuard are also accepted, the same way ZedSecure accepts them.",
   "page": "https://github.com/My-VEnZo/365-Connect/releases/latest",
   "assets": {
-    "365-Connect-1.3.5-arm64-v8a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-arm64-v8a.apk",
-    "365-Connect-1.3.5-armeabi-v7a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-armeabi-v7a.apk",
-    "365-Connect-1.3.5-x86.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-x86.apk",
-    "365-Connect-1.3.5-x86_64.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-x86_64.apk",
-    "365-Connect-1.3.5-universal.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.5/365-Connect-1.3.5-universal.apk"
+    "365-Connect-1.3.6-arm64-v8a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.6/365-Connect-1.3.6-arm64-v8a.apk",
+    "365-Connect-1.3.6-armeabi-v7a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.6/365-Connect-1.3.6-armeabi-v7a.apk",
+    "365-Connect-1.3.6-x86.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.6/365-Connect-1.3.6-x86.apk",
+    "365-Connect-1.3.6-x86_64.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.6/365-Connect-1.3.6-x86_64.apk",
+    "365-Connect-1.3.6-universal.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.6/365-Connect-1.3.6-universal.apk"
   }
 }
