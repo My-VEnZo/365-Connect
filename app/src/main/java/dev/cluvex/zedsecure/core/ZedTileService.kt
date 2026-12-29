@@ -121,7 +121,7 @@ class ZedTileService : TileService() {
         tile.state = if (state.isActive) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.icon = Icon.createWithResource(
             this,
-            R.drawable.ic_tile_zed,
+            R.drawable.ic_mark_365,
         )
         tile.label = getString(R.string.app_name)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

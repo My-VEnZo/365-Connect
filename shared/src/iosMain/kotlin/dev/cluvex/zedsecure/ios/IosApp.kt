@@ -141,7 +141,7 @@ object IosApp {
         repeat(2) {
             val mark = TimeSource.Monotonic.markNow()
             val ok = runCatching {
-                IosHttp.sendBlocking(IosHttp.request("GET", url, mapOf("User-Agent" to "ZedSecure"), null, 10_000)).code in 200..399
+                IosHttp.sendBlocking(IosHttp.request("GET", url, mapOf("User-Agent" to "365 Connect"), null, 10_000)).code in 200..399
             }.getOrDefault(false)
             if (!ok) return best
             val elapsed = mark.elapsedNow().inWholeMilliseconds

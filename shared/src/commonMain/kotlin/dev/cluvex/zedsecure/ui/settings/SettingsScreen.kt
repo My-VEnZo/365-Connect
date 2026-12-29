@@ -464,16 +464,6 @@ private fun RootPage(
                 stringResource(Res.string.summary_dns_protocols),
                 art = SettingsArts.Dns,
             ) { onOpen(SettingsPage.DnsProtocols) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_tor_settings),
-                stringResource(Res.string.summary_tor_settings),
-                art = SettingsArts.Tor,
-            ) { onOpen(SettingsPage.Tor) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_ssh_settings),
-                stringResource(Res.string.summary_ssh_settings),
-                art = SettingsArts.Ssh,
-            ) { onOpen(SettingsPage.Ssh) }
         }
 
         SettingsGroup(
@@ -490,26 +480,6 @@ private fun RootPage(
                 stringResource(Res.string.summary_core_settings),
                 art = SettingsArts.Core,
             ) { onOpen(SettingsPage.Core) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_mux_settings),
-                stringResource(Res.string.summary_mux_settings),
-                art = SettingsArts.Mux,
-            ) { onOpen(SettingsPage.Mux) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_fragment_settings),
-                stringResource(Res.string.summary_fragment_settings),
-                art = SettingsArts.Fragment,
-            ) { onOpen(SettingsPage.Fragment) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_singbox_settings),
-                stringResource(Res.string.summary_singbox_settings),
-                art = SettingsArts.SingBox,
-            ) { onOpen(SettingsPage.SingBox) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_observatory_settings),
-                stringResource(Res.string.summary_observatory_settings),
-                art = SettingsArts.Observatory,
-            ) { onOpen(SettingsPage.Observatory) }
             SettingsMenuRow(
                 stringResource(Res.string.title_advanced),
                 stringResource(Res.string.summary_advanced),
@@ -632,12 +602,6 @@ private fun GlassRoot(
             GlassEntry(stringResource(Res.string.assets_title), null, SettingsArts.Assets, listOf(stringResource(Res.string.assets_subtitle))) { onOpen(SettingsPage.Assets) },
         ),
         listOf(
-            GlassEntry(stringResource(Res.string.title_mux_settings), null, SettingsArts.Mux, listOf(stringResource(Res.string.summary_mux_settings))) { onOpen(SettingsPage.Mux) },
-            GlassEntry(stringResource(Res.string.title_fragment_settings), null, SettingsArts.Fragment, listOf(stringResource(Res.string.summary_fragment_settings))) { onOpen(SettingsPage.Fragment) },
-            GlassEntry(stringResource(Res.string.title_singbox_settings), null, SettingsArts.SingBox, listOf(stringResource(Res.string.summary_singbox_settings))) { onOpen(SettingsPage.SingBox) },
-            GlassEntry(stringResource(Res.string.title_observatory_settings), null, SettingsArts.Observatory, listOf(stringResource(Res.string.summary_observatory_settings))) { onOpen(SettingsPage.Observatory) },
-            GlassEntry(stringResource(Res.string.title_tor_settings), null, SettingsArts.Tor, listOf(stringResource(Res.string.summary_tor_settings))) { onOpen(SettingsPage.Tor) },
-            GlassEntry(stringResource(Res.string.title_ssh_settings), null, SettingsArts.Ssh, listOf(stringResource(Res.string.summary_ssh_settings))) { onOpen(SettingsPage.Ssh) },
             GlassEntry(stringResource(Res.string.title_advanced), null, SettingsArts.Advanced, listOf(stringResource(Res.string.summary_advanced))) { onOpen(SettingsPage.Advanced) },
         ),
         buildList {
@@ -902,13 +866,6 @@ private fun BentoRoot(
             tourKey = TourTargets.SETTINGS_ROUTING,
         ) { onOpen(SettingsPage.Routing) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "tor",
-            title = stringResource(Res.string.title_tor_settings),
-            summary = if (live) torLive else stringResource(Res.string.summary_tor_settings),
-            art = SettingsArts.Tor,
-            keywords = listOf("Snowflake", "obfs4", "meek", "webtunnel"),
-        ) { onOpen(SettingsPage.Tor) })
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "speed-test",
             title = stringResource(Res.string.title_speedtest),
             summary = stringResource(Res.string.summary_speedtest),
@@ -963,18 +920,6 @@ private fun BentoRoot(
             art = SettingsArts.Mode,
         ) { onOpen(SettingsPage.Mode) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "sing-box",
-            title = stringResource(Res.string.title_singbox_settings),
-            summary = stringResource(Res.string.summary_singbox_settings),
-            art = SettingsArts.SingBox,
-        ) { onOpen(SettingsPage.SingBox) })
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "ssh",
-            title = stringResource(Res.string.title_ssh_settings),
-            summary = stringResource(Res.string.summary_ssh_settings),
-            art = SettingsArts.Ssh,
-        ) { onOpen(SettingsPage.Ssh) })
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "map",
             title = stringResource(Res.string.map_title),
             summary = stringResource(Res.string.map_settings_sub),
@@ -989,35 +934,6 @@ private fun BentoRoot(
                 art = SettingsArts.Vault,
             ) { open() })
         }
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "mux",
-            title = stringResource(Res.string.title_mux_settings),
-            summary = stringResource(Res.string.summary_mux_settings),
-            art = SettingsArts.Mux,
-            keywords = listOf(
-                stringResource(Res.string.title_pref_mux_enabled),
-                stringResource(Res.string.title_pref_mux_concurrency),
-                stringResource(Res.string.title_pref_mux_xudp_concurrency),
-            ),
-        ) { onOpen(SettingsPage.Mux) })
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "fragment",
-            title = stringResource(Res.string.title_fragment_settings),
-            summary = stringResource(Res.string.summary_fragment_settings),
-            art = SettingsArts.Fragment,
-            keywords = listOf(
-                stringResource(Res.string.title_pref_fragment_enabled),
-                stringResource(Res.string.title_pref_fragment_packets),
-                stringResource(Res.string.title_pref_fragment_length),
-                stringResource(Res.string.title_pref_fragment_interval),
-            ),
-        ) { onOpen(SettingsPage.Fragment) })
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "observatory",
-            title = stringResource(Res.string.title_observatory_settings),
-            summary = stringResource(Res.string.summary_observatory_settings),
-            art = SettingsArts.Observatory,
-        ) { onOpen(SettingsPage.Observatory) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "advanced",
             title = stringResource(Res.string.title_advanced),

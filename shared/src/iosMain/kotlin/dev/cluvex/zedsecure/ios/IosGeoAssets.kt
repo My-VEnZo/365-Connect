@@ -28,7 +28,7 @@ object IosGeoAssets : GeoAssets {
         names.all { name ->
             runCatching {
                 val url = "https://github.com/${source.repo}/releases/latest/download/$name"
-                val reply = IosHttp.sendBlocking(IosHttp.request("GET", url, mapOf("User-Agent" to "ZedSecure"), null, 120_000))
+                val reply = IosHttp.sendBlocking(IosHttp.request("GET", url, mapOf("User-Agent" to "365 Connect"), null, 120_000))
                 if (reply.code !in 200..299) error("HTTP ${reply.code}")
                 if (reply.body.isEmpty()) error("empty download")
                 val part = "$dir/$name.part"

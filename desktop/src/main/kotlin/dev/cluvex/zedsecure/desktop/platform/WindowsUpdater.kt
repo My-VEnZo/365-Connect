@@ -116,7 +116,7 @@ object WindowsUpdater {
             connectTimeout = CONNECT_TIMEOUT_MS
             readTimeout = READ_TIMEOUT_MS
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "ZedSecure")
+            setRequestProperty("User-Agent", "365 Connect")
         }
 
     private fun sha256(file: File): String {

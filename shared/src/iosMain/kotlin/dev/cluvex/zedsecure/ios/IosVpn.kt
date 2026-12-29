@@ -104,7 +104,7 @@ object IosVpn {
 
     fun onStatus(status: Int, message: String?) {
         when (status) {
-            STATUS_CONNECTING -> if (!VpnManager.status.value.state.isActive) VpnManager.onStarting(remark.ifEmpty { "ZedSecure" })
+            STATUS_CONNECTING -> if (!VpnManager.status.value.state.isActive) VpnManager.onStarting(remark.ifEmpty { "365 Connect" })
             STATUS_CONNECTED -> {
                 if (VpnManager.status.value.state != ConnectionState.Connected) {
                     connectedAt = currentTimeMillis()

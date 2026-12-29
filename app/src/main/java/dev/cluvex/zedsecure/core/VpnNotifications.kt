@@ -140,7 +140,7 @@ class VpnNotifications(private val ctx: Context) {
         val title = BidiText.auto(server.ifBlank { ctx.getString(R.string.app_name) })
         val colors = colors()
         val b = NotificationCompat.Builder(ctx, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_tile_zed)
+            .setSmallIcon(R.drawable.ic_mark_365)
             .setContentTitle(title)
             .setColor(colors.accent)
             .setOngoing(true)

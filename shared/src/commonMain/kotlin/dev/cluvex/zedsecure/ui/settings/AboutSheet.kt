@@ -44,9 +44,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val GITHUB_URL = "https://github.com/My-VEnZo"
 private const val APP_SOURCE_URL = "https://github.com/My-VEnZo/365-Connect"
-private const val XRAY_SOURCE_URL = "https://github.com/CluvexStudio/Xray-core"
-private const val LIB_SOURCE_URL = "https://github.com/CluvexStudio/AndroidLibXrayLite"
-private const val UPSTREAM_URL = "https://github.com/CluvexStudio/ZedSecure"
 private const val LICENSE_URL = "https://github.com/My-VEnZo/365-Connect/blob/main/LICENSE"
 
 @Composable
@@ -72,21 +69,6 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
                 subtitle = "github.com/My-VEnZo/365-Connect",
                 art = SettingsArts.AppSource,
             ) { platform.openUri(APP_SOURCE_URL) }
-            SettingsMenuRow(
-                title = stringResource(Res.string.about_source_app),
-                subtitle = "github.com/CluvexStudio/ZedSecure",
-                art = SettingsArts.AppSource,
-            ) { platform.openUri(UPSTREAM_URL) }
-            SettingsMenuRow(
-                title = stringResource(Res.string.about_source_xray),
-                subtitle = "github.com/CluvexStudio/Xray-core",
-                art = SettingsArts.Core,
-            ) { platform.openUri(XRAY_SOURCE_URL) }
-            SettingsMenuRow(
-                title = stringResource(Res.string.about_source_lib),
-                subtitle = "github.com/CluvexStudio/AndroidLibXrayLite",
-                art = SettingsArts.SingBox,
-            ) { platform.openUri(LIB_SOURCE_URL) }
             SettingsMenuRow(
                 title = stringResource(Res.string.about_license),
                 subtitle = "AGPL-3.0",

@@ -446,7 +446,7 @@ class SingBoxEngine(
     private fun postNotification(notification: Notification) {
         val manager = service.getSystemService(NotificationManager::class.java) ?: return
         val built = NotificationCompat.Builder(service, VpnNotifications.CHANNEL_ID)
-            .setSmallIcon(dev.cluvex.zedsecure.R.drawable.ic_tile_zed)
+            .setSmallIcon(dev.cluvex.zedsecure.R.drawable.ic_mark_365)
             .setContentTitle(notification.title)
             .setContentText(notification.body.ifBlank { notification.subtitle })
             .setStyle(NotificationCompat.BigTextStyle().bigText(notification.body))

@@ -1807,7 +1807,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             isLocked = true,
             note = meta.note.takeIf { it.isNotBlank() },
         )
-        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format ZedSecure cannot run")) {
+        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format 365 Connect cannot run")) {
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.SingBox -> profile.toXrayConfigJson()
             else -> Unit
         }

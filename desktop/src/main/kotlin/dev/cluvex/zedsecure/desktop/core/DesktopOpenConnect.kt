@@ -299,7 +299,7 @@ class DesktopOpenConnect(
     }.getOrNull()?.takeIf { it.isNotBlank() }
 
     companion object {
-        const val ADAPTER = "ZedSecure OpenConnect"
+        const val ADAPTER = "365 Connect OpenConnect"
         private const val LABEL = "openconnect"
         private const val SECRET = "secret"
         private const val LOG = "openconnect.log"

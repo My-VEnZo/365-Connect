@@ -35,12 +35,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/Theme.ZedSecure">
+        android:theme="@style/Theme.Connect365">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.ZedSecure"
+            android:theme="@style/Theme.Connect365"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -180,7 +180,7 @@
         <service
             android:name=".core.ZedTileService"
             android:exported="true"
-            android:icon="@drawable/ic_tile_zed"
+            android:icon="@drawable/ic_mark_365"
             android:label="@string/tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
@@ -195,7 +195,7 @@
             android:name=".qr.QrScanActivity"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.ZedSecure" />
+            android:theme="@style/Theme.Connect365" />
     </application>
 
 </manifest>

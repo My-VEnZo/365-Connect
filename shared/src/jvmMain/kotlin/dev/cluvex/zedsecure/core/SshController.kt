@@ -167,7 +167,7 @@ class SshController(
 
         override fun getHostKey(): Array<HostKey> = getHostKey(null, null)
 
-        override fun getKnownHostsRepositoryID(): String = "ZedSecure"
+        override fun getKnownHostsRepositoryID(): String = "365 Connect"
 
         override fun add(hostkey: HostKey?, ui: UserInfo?) = Unit
 

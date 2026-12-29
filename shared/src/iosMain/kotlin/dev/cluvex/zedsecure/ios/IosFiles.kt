@@ -25,7 +25,7 @@ internal object IosFiles {
     val supportDir: String by lazy {
         val base = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true)
             .firstOrNull() as? String ?: NSTemporaryDirectory()
-        "$base/ZedSecure".also { mkdirs(it) }
+        "$base/365 Connect".also { mkdirs(it) }
     }
 
     val tempDir: String get() = NSTemporaryDirectory().trimEnd('/')

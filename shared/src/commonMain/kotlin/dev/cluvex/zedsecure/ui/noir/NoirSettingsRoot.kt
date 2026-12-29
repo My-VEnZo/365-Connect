@@ -212,18 +212,6 @@ internal fun NoirSettingsRoot(
                     SettingsArts.Dns,
                     listOf(stringResource(Res.string.summary_dns_protocols), "DNS"),
                 ) { onOpen(SettingsPage.DnsProtocols) },
-                NoirSettingsEntry(
-                    stringResource(Res.string.title_tor_settings),
-                    null,
-                    SettingsArts.Tor,
-                    listOf(stringResource(Res.string.summary_tor_settings)),
-                ) { onOpen(SettingsPage.Tor) },
-                NoirSettingsEntry(
-                    stringResource(Res.string.title_ssh_settings),
-                    null,
-                    SettingsArts.Ssh,
-                    listOf(stringResource(Res.string.summary_ssh_settings)),
-                ) { onOpen(SettingsPage.Ssh) },
             ),
         ),
         NoirSettingsSection(
@@ -242,30 +230,6 @@ internal fun NoirSettingsRoot(
                     SettingsArts.Core,
                     listOf(stringResource(Res.string.summary_core_settings)),
                 ) { onOpen(SettingsPage.Core) },
-                NoirSettingsEntry(
-                    stringResource(Res.string.title_mux_settings),
-                    if (settings.muxEnabled) on else off,
-                    SettingsArts.Mux,
-                    listOf(stringResource(Res.string.summary_mux_settings)),
-                ) { onOpen(SettingsPage.Mux) },
-                NoirSettingsEntry(
-                    stringResource(Res.string.title_fragment_settings),
-                    if (settings.fragmentEnabled) on else off,
-                    SettingsArts.Fragment,
-                    listOf(stringResource(Res.string.summary_fragment_settings)),
-                ) { onOpen(SettingsPage.Fragment) },
-                NoirSettingsEntry(
-                    stringResource(Res.string.title_singbox_settings),
-                    null,
-                    SettingsArts.SingBox,
-                    listOf(stringResource(Res.string.summary_singbox_settings)),
-                ) { onOpen(SettingsPage.SingBox) },
-                NoirSettingsEntry(
-                    stringResource(Res.string.title_observatory_settings),
-                    null,
-                    SettingsArts.Observatory,
-                    listOf(stringResource(Res.string.summary_observatory_settings)),
-                ) { onOpen(SettingsPage.Observatory) },
                 NoirSettingsEntry(
                     stringResource(Res.string.title_advanced),
                     null,

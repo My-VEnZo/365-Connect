@@ -893,7 +893,6 @@ fun NoirServersAddSheet(
         title = stringResource(Res.string.servers_add),
         sheetState = rememberAppSheetState(),
     ) {
-        ServersFreeHint(free)
         ServersAddGroup(
             Res.string.add_group_import,
             free,
@@ -1399,7 +1398,6 @@ private fun ServersFreeHint(free: String) {
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ServersTag(free, color = c.onAccent, container = c.accent, modifier = Modifier.padding(top = 2.dp))
         Text(stringResource(Res.string.add_free_hint), style = NoirType.body(14.sp), color = c.text, modifier = Modifier.weight(1f))
     }
 }

@@ -11,6 +11,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import org.jetbrains.compose.resources.painterResource
+import dev.cluvex.zedsecure.shared.resources.Res
+import dev.cluvex.zedsecure.shared.resources.brand_mark
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -221,143 +225,11 @@ fun GlassZControl(
             .clickable(source, null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (blurOk) {
-            Canvas(
-                Modifier
-                    .size(width + 44.dp, height + 48.dp)
-                    .graphicsLayer {
-                        renderEffect = BlurEffect(22.dp.toPx(), 22.dp.toPx(), TileMode.Decal)
-                    },
-            ) {
-                val inset = Offset(22.dp.toPx(), 24.dp.toPx())
-                val zSize = Size(size.width - inset.x * 2, size.height - inset.y * 2)
-                inZ(inset + Offset(0f, 14.dp.toPx()), zSize) {
-                    drawPath(ZedPath, shadowColor)
-                }
-                val g = glow * motion.breathe.value
-                if (g > 0.001f) {
-                    inZ(inset, zSize) {
-                        drawPath(
-                            ZedPath,
-                            Brush.linearGradient(
-                                0f to glowA,
-                                0.5f to glowB,
-                                1f to glowC,
-                                start = Offset(ZX, ZY),
-                                end = Offset(ZX + ZW, ZY + ZH),
-                            ),
-                            alpha = g,
-                        )
-                    }
-                }
-            }
-        }
-        Canvas(
-            Modifier
-                .size(width, height)
-                .then(
-                    if (blurOk) Modifier
-                    else Modifier.shadow(14.dp, GlassZShape, clip = false, ambientColor = shadowColor, spotColor = shadowColor),
-                ),
-        ) {
-            inZ(Offset.Zero, size) {
-                drawPath(
-                    ZedPath,
-                    Brush.linearGradient(listOf(bodyA, bodyB), start = Offset(ZX, ZY), end = Offset(ZX + ZW, ZY + ZH)),
-                )
-                clipPath(ZedPath) {
-                    val cx = -531.5f + motion.caust.value
-                    drawRect(
-                        Brush.horizontalGradient(*CaustStops, startX = cx, endX = cx + 1260f),
-                        topLeft = Offset(ZX, ZY),
-                        size = Size(ZW, ZH),
-                        alpha = caust,
-                    )
-                    val sx = motion.shine.value
-                    if (sx > -379f && sx < 379f) {
-                        drawRect(
-                            Brush.linearGradient(
-                                0f to Color.Transparent,
-                                0.4f to Color.Transparent,
-                                0.5f to Color.White.copy(alpha = shine),
-                                0.6f to Color.Transparent,
-                                1f to Color.Transparent,
-                                start = Offset(ZX + sx, ZY),
-                                end = Offset(ZX + ZW + sx, ZY + 0.4f * ZH),
-                            ),
-                            topLeft = Offset(ZX, ZY),
-                            size = Size(ZW, ZH),
-                        )
-                    }
-                    if (busyAlpha > 0.001f) {
-                        val sy = ZY + motion.scan.value
-                        drawRect(
-                            Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                0.5f to Color.White.copy(alpha = 0.7f),
-                                1f to Color.Transparent,
-                                startY = sy,
-                                endY = sy + 64f,
-                            ),
-                            topLeft = Offset(ZX, sy),
-                            size = Size(ZW, 64f),
-                            alpha = busyAlpha,
-                        )
-                    }
-                    drawRect(
-                        Brush.radialGradient(
-                            0f to Color.White.copy(alpha = specular),
-                            1f to Color.White.copy(alpha = 0f),
-                            center = Offset(ZX + 0.28f * ZW, ZY + 0.08f * ZH),
-                            radius = 0.6f * (ZW + ZH) / 2f,
-                        ),
-                        topLeft = Offset(ZX, ZY),
-                        size = Size(ZW, ZH),
-                    )
-                    drawPath(
-                        ZedPath,
-                        Brush.linearGradient(
-                            0.45f to Color.Black.copy(alpha = 0f),
-                            1f to Color.Black.copy(alpha = shade),
-                            start = Offset(ZX, ZY),
-                            end = Offset(ZX + ZW, ZY + ZH),
-                        ),
-                        style = Stroke(width = 18f, join = StrokeJoin.Round),
-                    )
-                    drawPath(
-                        ZedPath,
-                        Brush.linearGradient(
-                            0f to Color.White.copy(alpha = hi),
-                            0.42f to Color.White.copy(alpha = 0f),
-                            0.72f to Color.White.copy(alpha = 0f),
-                            1f to Color.White.copy(alpha = lo),
-                            start = Offset(ZX, ZY),
-                            end = Offset(ZX + ZW, ZY + ZH),
-                        ),
-                        style = Stroke(width = 12f, join = StrokeJoin.Round),
-                    )
-                }
-                val unit = ZW / size.width
-                drawPath(ZedPath, rim, style = Stroke(width = 1.3.dp.toPx() * unit, join = StrokeJoin.Round))
-                if (busyAlpha > 0.001f) {
-                    val length = ZedLength
-                    drawPath(
-                        ZedPath,
-                        Brush.linearGradient(listOf(Color.White, c.tint), start = Offset(ZX, ZY), end = Offset(ZX + ZW, ZY + ZH)),
-                        alpha = busyAlpha,
-                        style = Stroke(
-                            width = 6f,
-                            cap = StrokeCap.Round,
-                            join = StrokeJoin.Round,
-                            pathEffect = PathEffect.dashPathEffect(
-                                floatArrayOf(length * 0.19f, length * 0.81f),
-                                length * (1f - motion.trace.value),
-                            ),
-                        ),
-                    )
-                }
-            }
-        }
+        Image(
+            painter = painterResource(Res.drawable.brand_mark),
+            contentDescription = null,
+            modifier = Modifier.size(width, height),
+        )
     }
 }
 
