@@ -125,6 +125,10 @@ private class TrafficAccountant(
             var lastDown = 0L
             var lastUp = 0L
             var activeId: String? = null
+            var memberId: String? = null
+            var pendingDown = 0L
+            var pendingUp = 0L
+            var lastFlush = 0L
 
             VpnManager.status.collect { s ->
                 when (s.state) {
@@ -133,26 +137,42 @@ private class TrafficAccountant(
                             session = s.sessionId
                             lastDown = 0
                             lastUp = 0
+                            pendingDown = 0
+                            pendingUp = 0
+                            lastFlush = android.os.SystemClock.elapsedRealtime()
                             activeId = repository.activeId.value
+                            memberId = activeId
                         }
 
                         val autoMember = dev.cluvex.zedsecure.core.AutoSelect.session.value
                             ?.takeIf { it.profileId == activeId }?.selectedProfileId
                         val id = autoMember ?: activeId ?: return@collect
+                        memberId = id
                         val dDown = (s.totalDownload - lastDown).coerceAtLeast(0)
                         val dUp = (s.totalUpload - lastUp).coerceAtLeast(0)
                         if (dDown > 0 || dUp > 0) {
-                            repository.addUsage(id, dDown, dUp, persist = false)
+                            pendingDown += dDown
+                            pendingUp += dUp
                             lastDown = s.totalDownload
                             lastUp = s.totalUpload
                         }
+                        val now = android.os.SystemClock.elapsedRealtime()
+                        if ((pendingDown > 0 || pendingUp > 0) && now - lastFlush >= 5000) {
+                            repository.addUsage(id, pendingDown, pendingUp, persist = false)
+                            pendingDown = 0
+                            pendingUp = 0
+                            lastFlush = now
+                        }
                     }
                     ConnectionState.Idle, ConnectionState.Error -> {
-                        activeId?.let { repository.addUsage(it, 0, 0, persist = true) }
+                        memberId?.let { repository.addUsage(it, pendingDown, pendingUp, persist = true) }
                         activeId = null
+                        memberId = null
                         session = -1
                         lastDown = 0
                         lastUp = 0
+                        pendingDown = 0
+                        pendingUp = 0
                     }
                     else -> Unit
                 }

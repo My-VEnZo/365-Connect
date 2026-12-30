@@ -854,7 +854,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     private fun importZedLink(text: String): Int {
         val payload = ZedLink.parse(text)
-            ?: throw IllegalArgumentException("invalid zedsecure:// link")
+            ?: throw IllegalArgumentException("invalid 365connect:// link")
         val name = payload.name
         return when (val src = payload.source) {
             is ProfileSource.Psiphon -> { addPsiphon(src.settings, name); 1 }
@@ -879,7 +879,7 @@ class ConfigRepository(private val store: KeyValueStore) {
                 lastImportDuplicates = 0
                 1
             }
-            else -> throw IllegalArgumentException("unsupported zedsecure:// payload")
+            else -> throw IllegalArgumentException("unsupported 365connect:// payload")
         }
     }
 
@@ -1449,6 +1449,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         var changed = false
         val moved = profiles.map { profile ->
             val link = (profile.source as? ProfileSource.Link)?.link ?: return@map profile
+            if (!link.trim().startsWith("masque://", ignoreCase = true)) return@map profile
             val server = runCatching { ConfigParser.parse(link) }.getOrNull()?.takeIf { it.isWarp } ?: return@map profile
             changed = true
             VpnProfile.fromAether(

@@ -545,17 +545,15 @@ fun MainScaffold(
             }
         }
 
-        val vpnStatus by dev.cluvex.zedsecure.core.VpnManager.status.collectAsStateWithLifecycle()
-        val detailsOpen by homeVm.expanded.collectAsStateWithLifecycle()
-        HomeFabCluster(
-            visible = current == TopDestination.Home && !bento && !glass && !noir &&
-                !(detailsOpen && settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Pixel),
-            showSpeedTest = vpnStatus.state == dev.cluvex.zedsecure.domain.model.ConnectionState.Connected &&
-                activeProfile?.isDnsBasedTunnel != true,
+        HomeFabHost(
+            visible = current == TopDestination.Home && !bento && !glass && !noir,
+            hideWhenDetailsOpen = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Pixel,
+            dnsTunnelActive = activeProfile?.isDnsBasedTunnel == true,
             reduceMotion = settings.reduceMotion,
             atEnd = settings.speedFabAtEnd,
             yFraction = settings.speedFabY,
-            onMove = { end, y -> onUpdateSettings { it.copy(speedFabAtEnd = end, speedFabY = y) } },
+            homeVm = homeVm,
+            onUpdateSettings = onUpdateSettings,
             onOpenMap = {
                 deepLinkOrigin = current
                 pendingSettingsPage = dev.cluvex.zedsecure.ui.settings.SettingsPage.Map
@@ -667,6 +665,35 @@ fun MainScaffold(
         )
     }
     }
+}
+
+@Composable
+private fun HomeFabHost(
+    visible: Boolean,
+    hideWhenDetailsOpen: Boolean,
+    dnsTunnelActive: Boolean,
+    reduceMotion: Boolean,
+    atEnd: Boolean,
+    yFraction: Float,
+    homeVm: dev.cluvex.zedsecure.ui.home.HomeViewModel,
+    onUpdateSettings: ((AppSettings) -> AppSettings) -> Unit,
+    onOpenMap: () -> Unit,
+    onOpenSpeedTest: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val vpnStatus by dev.cluvex.zedsecure.core.VpnManager.status.collectAsStateWithLifecycle()
+    val detailsOpen by homeVm.expanded.collectAsStateWithLifecycle()
+    HomeFabCluster(
+        visible = visible && !(detailsOpen && hideWhenDetailsOpen),
+        showSpeedTest = vpnStatus.state == dev.cluvex.zedsecure.domain.model.ConnectionState.Connected && !dnsTunnelActive,
+        reduceMotion = reduceMotion,
+        atEnd = atEnd,
+        yFraction = yFraction,
+        onMove = { end, y -> onUpdateSettings { it.copy(speedFabAtEnd = end, speedFabY = y) } },
+        onOpenMap = onOpenMap,
+        onOpenSpeedTest = onOpenSpeedTest,
+        modifier = modifier,
+    )
 }
 
 private fun languageEnglishName(language: AppLanguage): String = when (language) {

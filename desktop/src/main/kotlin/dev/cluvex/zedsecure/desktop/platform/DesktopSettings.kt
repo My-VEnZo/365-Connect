@@ -20,10 +20,47 @@ class DesktopSettings(private val store: KeyValueStore) {
     private val _settings = MutableStateFlow(load())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
+    private val writeLock = Any()
+    @Volatile private var pendingWrite: AppSettings? = null
+    private var writeScheduled = false
+    private val writer = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "365connect-settings-writer").apply { isDaemon = true }
+    }
+
+    init {
+        Runtime.getRuntime().addShutdownHook(Thread {
+            val latest = _settings.value
+            runCatching { store.putString(KEY, json.encodeToString(AppSettings.serializer(), latest)) }
+        })
+    }
+
     fun update(transform: (AppSettings) -> AppSettings) {
         val next = transform(_settings.value)
         _settings.value = next
-        runCatching { store.putString(KEY, json.encodeToString(AppSettings.serializer(), next)) }
+        schedulePersist(next)
+    }
+
+    private fun schedulePersist(next: AppSettings) {
+        synchronized(writeLock) {
+            pendingWrite = next
+            if (writeScheduled) return
+            writeScheduled = true
+        }
+        writer.execute {
+            while (true) {
+                val snapshot: AppSettings
+                synchronized(writeLock) {
+                    val pending = pendingWrite
+                    if (pending == null) {
+                        writeScheduled = false
+                        return@execute
+                    }
+                    snapshot = pending
+                    pendingWrite = null
+                }
+                runCatching { store.putString(KEY, json.encodeToString(AppSettings.serializer(), snapshot)) }
+            }
+        }
     }
 
     private fun load(): AppSettings {

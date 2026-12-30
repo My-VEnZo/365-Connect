@@ -198,6 +198,7 @@ fun Modifier.bentoMotif(
     alpha: Float = 0.12f,
     bleedX: Dp = 30.dp,
     bleedY: Dp = 34.dp,
+    rotationState: (() -> Float)? = null,
 ): Modifier = if (!enabled) this else drawWithCache {
     val px = size.toPx()
     val path = androidx.graphics.shapes.Morph(shape, shape).toPath(0f, androidx.compose.ui.graphics.Path()).apply {
@@ -213,8 +214,9 @@ fun Modifier.bentoMotif(
             if (rtl) px / 2f - bx else this.size.width - px / 2f + bx,
             this.size.height - px / 2f + by,
         )
+        val angle = rotationState?.invoke() ?: rotation
         translate(center.x - bounds.center.x, center.y - bounds.center.y) {
-            rotate(if (rtl) -rotation else rotation, pivot = bounds.center) {
+            rotate(if (rtl) -angle else angle, pivot = bounds.center) {
                 drawPath(path, tint)
             }
         }
@@ -597,13 +599,14 @@ fun BentoBadge(
     size: Dp,
     modifier: Modifier = Modifier,
     rotation: Float = 10f,
+    rotationState: (() -> Float)? = null,
 ) {
     val clip = shape.toShape()
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Box(
             Modifier
                 .matchParentSize()
-                .graphicsLayer { rotationZ = rotation }
+                .graphicsLayer { rotationZ = rotationState?.invoke() ?: rotation }
                 .clip(clip)
                 .background(container),
         )

@@ -8,7 +8,9 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 @OptIn(ExperimentalEncodingApi::class)
 object ZedLink {
-    const val SCHEME = "zedsecure://"
+    const val SCHEME = "365connect://"
+    const val LEGACY_SCHEME = "zedsecure://"
+    private val PREFIXES = listOf(SCHEME, LEGACY_SCHEME)
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -24,7 +26,10 @@ object ZedLink {
         @SerialName("m") val members: List<String> = emptyList(),
     )
 
-    fun isZedLink(text: String): Boolean = text.trim().startsWith(SCHEME, ignoreCase = true)
+    fun isZedLink(text: String): Boolean {
+        val trimmed = text.trim()
+        return PREFIXES.any { trimmed.startsWith(it, ignoreCase = true) }
+    }
 
     fun build(name: String, source: ProfileSource, members: List<String> = emptyList()): String? {
         val payload = runCatching {
@@ -36,8 +41,8 @@ object ZedLink {
 
     fun parse(uri: String): Payload? {
         val trimmed = uri.trim()
-        if (!isZedLink(trimmed)) return null
-        val body = trimmed.substring(SCHEME.length).substringBefore('#').trimEnd('=')
+        val prefix = PREFIXES.firstOrNull { trimmed.startsWith(it, ignoreCase = true) } ?: return null
+        val body = trimmed.substring(prefix.length).substringBefore('#').trimEnd('=')
         val text = runCatching {
             Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
                 .decode(body)

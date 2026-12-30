@@ -51,14 +51,14 @@ fun BentoPageHeader(
         val tone = c.tone(BentoTiles.toneOf(art.key))
         val accent = if (prominent) c.lime else tone.content
         val accentInk = if (prominent) c.onLime else tone.container
-        val spin = (scroll?.value ?: 0) * 0.12f
+        val spin: () -> Float = { (scroll?.value ?: 0) * 0.12f }
         Box(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 148.dp)
                 .clip(BentoShapes.hero())
                 .background(tone.container)
-                .bentoMotif(art.shape, tone.content, 170.dp, 18f + spin, enabled = Bento.prefs.motifs, alpha = 0.1f, bleedX = 36.dp, bleedY = 44.dp),
+                .bentoMotif(art.shape, tone.content, 170.dp, 18f, enabled = Bento.prefs.motifs, alpha = 0.1f, bleedX = 36.dp, bleedY = 44.dp, rotationState = { 18f + spin() }),
         ) {
             CompositionLocalProvider(LocalContentColor provides tone.content) {
                 Column(
@@ -74,7 +74,8 @@ fun BentoPageHeader(
                             content = accentInk,
                             icon = art.icon,
                             size = 48.dp,
-                            rotation = 12f + spin,
+                            rotation = 12f,
+                            rotationState = { 12f + spin() },
                             modifier = Modifier.sharedArt(art),
                         )
                     }

@@ -372,19 +372,23 @@ fun ServersScreen(
     var showCrossChain by remember { mutableStateOf(false) }
     var showWarp by remember { mutableStateOf(false) }
 
-    val servers = profiles.filterNot { it.isLocked }
+    val servers = remember(profiles) { profiles.filterNot { it.isLocked } }
 
-    val chainCandidates = servers.filter {
-        it.rawPayload() != null && (!it.isCustom || it.isServerless) && !it.isManagedTunnel && !it.isProxyChain &&
-            !it.isSingBoxConfig
+    val chainCandidates = remember(servers) {
+        servers.filter {
+            it.rawPayload() != null && (!it.isCustom || it.isServerless) && !it.isManagedTunnel && !it.isProxyChain &&
+                !it.isSingBoxConfig
+        }
     }
 
-    val spoofCandidates = servers.filter {
-        it.rawPayload() != null && !it.isManagedTunnel && !it.isProxyChain &&
-            !it.isCrossChain && !it.isSniSpoof && !it.isIkev2
+    val spoofCandidates = remember(servers) {
+        servers.filter {
+            it.rawPayload() != null && !it.isManagedTunnel && !it.isProxyChain &&
+                !it.isCrossChain && !it.isSniSpoof && !it.isIkev2
+        }
     }
-    val crossCarriers = servers.filter { it.canCarryChain && !it.isCrossChain }
-    val crossExits = servers.filter { it.canDialThroughProxy && !it.isCrossChain }
+    val crossCarriers = remember(servers) { servers.filter { it.canCarryChain && !it.isCrossChain } }
+    val crossExits = remember(servers) { servers.filter { it.canDialThroughProxy && !it.isCrossChain } }
 
     val udpMismatchTemplate = stringResource(Res.string.crosschain_udp_unsupported)
     val crossPairError: (VpnProfile, VpnProfile) -> String? = { inner, outer ->
@@ -412,12 +416,14 @@ fun ServersScreen(
         if (!showAllGroup && groupIndex == 0) groupIndex = activeGroupIndex()
     }
 
-    val shown = when {
-        groups.isEmpty() || groupIndex == 0 -> servers
-        groupIndex == 1 -> servers.filter { it.subscriptionId.isEmpty() }
-        else -> groups.getOrNull(groupIndex - 2)?.let { sub ->
-            servers.filter { it.subscriptionId == sub.id }
-        } ?: servers
+    val shown = remember(servers, groups, groupIndex) {
+        when {
+            groups.isEmpty() || groupIndex == 0 -> servers
+            groupIndex == 1 -> servers.filter { it.subscriptionId.isEmpty() }
+            else -> groups.getOrNull(groupIndex - 2)?.let { sub ->
+                servers.filter { it.subscriptionId == sub.id }
+            } ?: servers
+        }
     }
 
     val headerCount = shown.size
@@ -442,7 +448,7 @@ fun ServersScreen(
 
     var moveSelectionTo by remember { mutableStateOf(false) }
     var confirmDeleteSelection by remember { mutableStateOf(false) }
-    val shownIds = shown.map { it.id }
+    val shownIds = remember(shown) { shown.map { it.id } }
 
     androidx.compose.runtime.LaunchedEffect(shownIds) {
         if (selecting) selected = selected.intersect(shownIds.toSet())
@@ -1139,7 +1145,9 @@ fun ServersScreen(
                             onServerActivated()
                         }
                     }
-                    val shareLink = runCatching { repository.shareLinkOf(profile) }.getOrNull()
+                    val shareLink = remember(profile.id, profile.source, profile.name) {
+                        runCatching { repository.shareLinkOf(profile) }.getOrNull()
+                    }
                     val onShare = {
                         val pl = runCatching { repository.shareLinkOf(profile) }.getOrNull()
                         if (pl == null) platform.toast(lockedCannotShare) else platform.shareText(pl)
@@ -1323,6 +1331,13 @@ fun ServersScreen(
                         order = order.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
                     }
                 }
+                val needle = (if (glass) glassSearch?.query.orEmpty() else query).trim().lowercase()
+                val visibleOrder = remember(order, needle) {
+                    if (needle.isEmpty()) order else order.filter { p ->
+                        p.name.lowercase().contains(needle) || p.address.lowercase().contains(needle) ||
+                            p.transportLabel.lowercase().contains(needle) || p.protocol.lowercase().contains(needle)
+                    }
+                }
                 Box(Modifier.fillMaxSize()) {
                     LazyVerticalGrid(
                         state = gridState,
@@ -1357,11 +1372,6 @@ fun ServersScreen(
                                     modifier = if (modern) Modifier.padding(bottom = if (glass) 12.dp else 8.dp) else Modifier,
                                 )
                             }
-                        }
-                        val needle = (if (glass) glassSearch?.query.orEmpty() else query).trim().lowercase()
-                        val visibleOrder = if (needle.isEmpty()) order else order.filter { p ->
-                            p.name.lowercase().contains(needle) || p.address.lowercase().contains(needle) ||
-                                p.transportLabel.lowercase().contains(needle) || p.protocol.lowercase().contains(needle)
                         }
                         if (noir && needle.isNotEmpty() && visibleOrder.isEmpty()) {
                             item(key = "noir-no-match", span = { GridItemSpan(maxLineSpan) }) {
