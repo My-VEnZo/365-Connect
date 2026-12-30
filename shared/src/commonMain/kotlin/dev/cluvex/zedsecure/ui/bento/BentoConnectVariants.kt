@@ -131,7 +131,11 @@ fun BentoConnectMorph(
         label = "morph-progress",
     )
     val turn = spinning(animate && state.busy, 2400)
-    val drift = spinning(animate && connected && Bento.prefs.playfulTouch, 24000)
+    val drift = spinning(
+        animate && connected && Bento.prefs.playfulTouch &&
+            dev.cluvex.zedsecure.ui.theme.LocalMotionBudget.current == dev.cluvex.zedsecure.ui.theme.MotionBudget.Full,
+        24000,
+    )
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val squash by animateFloatAsState(if (pressed) 0.94f else 1f, spring(dampingRatio = 0.5f), label = "morph-press")

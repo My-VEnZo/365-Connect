@@ -836,22 +836,6 @@ class ConfigRepository(private val store: KeyValueStore) {
         return changed
     }
 
-    fun shareLinkOf(profile: VpnProfile): String? {
-        val src = profile.source
-        val memberIds = when (src) {
-            is ProfileSource.ProxyChain -> src.memberIds
-            is ProfileSource.CrossChain -> listOf(src.innerId, src.outerId)
-            else -> return profile.rawPayload()
-        }
-        val byId = _profiles.value.associateBy { it.id }
-        val members = memberIds.map { id ->
-            val member = byId[id] ?: return null
-
-            shareLinkOf(member) ?: return null
-        }
-        return ZedLink.build(profile.name, src, members)
-    }
-
     private fun importZedLink(text: String): Int {
         val payload = ZedLink.parse(text)
             ?: throw IllegalArgumentException("invalid 365connect:// link")

@@ -225,7 +225,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        dev.cluvex.zedsecure.core.AppForeground.setVisible(true)
         runCatching { dev.cluvex.zedsecure.core.Ikev2Controller.resync(this) }
+    }
+
+    override fun onPause() {
+        dev.cluvex.zedsecure.core.AppForeground.setVisible(false)
+        super.onPause()
     }
 
     override fun onNewIntent(intent: Intent) {

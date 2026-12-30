@@ -1306,6 +1306,8 @@ class ZedVpnService : VpnService() {
 
     private fun startStatsLoop() {
         statsJob?.cancel()
+        val wakeListener: () -> Unit = { statsWake.trySend(Unit) }
+        AppForeground.listener = wakeListener
         statsJob = scope.launch {
             val startedAt = android.os.SystemClock.elapsedRealtime()
             var lastTickAt = startedAt
@@ -1313,11 +1315,13 @@ class ZedVpnService : VpnService() {
             var totalDown = 0L
             var totalUp = 0L
 
-            var waitMs = dev.cluvex.zedsecure.domain.power.PowerPolicy.cadence(screenOn = true).tickMs
+            var waitMs = dev.cluvex.zedsecure.domain.power.PowerPolicy
+                .cadence(screenOn = true, foreground = AppForeground.visible).tickMs
             var lastPollSec = 0
             var lastNotifySec = 0
             var wasAwake = true
             var shownKey: String? = null
+            try {
             while (isActive) {
                 kotlinx.coroutines.withTimeoutOrNull(waitMs) { statsWake.receive() }
                 val running = when (kind) {
@@ -1340,7 +1344,8 @@ class ZedVpnService : VpnService() {
                 lastTickAt = now
                 elapsed = ((now - startedAt) / 1000).toInt()
                 val awake = runCatching { powerManager.isInteractive }.getOrDefault(true)
-                val cadence = dev.cluvex.zedsecure.domain.power.PowerPolicy.cadence(screenOn = awake)
+                val cadence = dev.cluvex.zedsecure.domain.power.PowerPolicy
+                    .cadence(screenOn = awake, foreground = AppForeground.visible)
                 waitMs = cadence.tickMs
 
                 val pollEvery = cadence.autoPollSeconds
@@ -1393,6 +1398,9 @@ class ZedVpnService : VpnService() {
                     }
                     ZedWidgetProvider.refresh(this@ZedVpnService)
                 }
+            }
+            } finally {
+                if (AppForeground.listener === wakeListener) AppForeground.listener = null
             }
         }
     }

@@ -10,9 +10,9 @@ object PowerPolicy {
         val autoPollSeconds: Int,
     )
 
-    fun cadence(screenOn: Boolean): Cadence = if (screenOn) {
-        Cadence(tickMs = 1_000L, notifySeconds = 1, autoPollSeconds = 3)
-    } else {
-        Cadence(tickMs = 10_000L, notifySeconds = 30, autoPollSeconds = 45)
+    fun cadence(screenOn: Boolean, foreground: Boolean = false): Cadence = when {
+        screenOn && foreground -> Cadence(tickMs = 1_000L, notifySeconds = 5, autoPollSeconds = 10)
+        screenOn -> Cadence(tickMs = 5_000L, notifySeconds = 5, autoPollSeconds = 15)
+        else -> Cadence(tickMs = 15_000L, notifySeconds = 60, autoPollSeconds = 60)
     }
 }

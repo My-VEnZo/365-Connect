@@ -1074,7 +1074,8 @@ fun NoirSpinner(size: Dp = 20.dp, color: Color = Noir.colors.text, stroke: Dp = 
 
 @Composable
 fun NoirDot(color: Color, pulsing: Boolean, modifier: Modifier = Modifier, size: Dp = 8.dp) {
-    val animate = pulsing && Noir.motion.animate
+    val animate = pulsing && Noir.motion.animate &&
+        dev.cluvex.zedsecure.ui.theme.LocalMotionBudget.current == dev.cluvex.zedsecure.ui.theme.MotionBudget.Full
     val halo = if (animate) {
         val transition = rememberInfiniteTransition(label = "noir-dot")
         transition.animateFloat(

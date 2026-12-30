@@ -1542,7 +1542,9 @@ private fun RouteLine(
         label = "noir-route-fill",
     )
     val endTone by animateColorAsState(if (live) c.accent else c.line2, motion.tween(600), label = "noir-route-end")
-    val packets = if (live && animate && motion.animate) {
+    val ambient = animate &&
+        dev.cluvex.zedsecure.ui.theme.LocalMotionBudget.current == dev.cluvex.zedsecure.ui.theme.MotionBudget.Full
+    val packets = if (live && ambient && motion.animate) {
         rememberInfiniteTransition(label = "noir-route").animateFloat(
             initialValue = 0f,
             targetValue = 1f,

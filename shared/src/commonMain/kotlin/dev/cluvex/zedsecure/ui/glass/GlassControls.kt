@@ -180,7 +180,9 @@ fun GlassSlideControl(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val drag = remember { Animatable(0f) }
-    val shimmer = if (animate) {
+    val ambient = animate &&
+        dev.cluvex.zedsecure.ui.theme.LocalMotionBudget.current == dev.cluvex.zedsecure.ui.theme.MotionBudget.Full
+    val shimmer = if (ambient) {
         rememberInfiniteTransition(label = "glass-slide").animateFloat(
             -1f,
             2f,

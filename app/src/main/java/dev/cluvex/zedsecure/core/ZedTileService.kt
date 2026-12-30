@@ -17,6 +17,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class ZedTileService : TileService() {
@@ -34,7 +36,10 @@ class ZedTileService : TileService() {
         runCatching { Ikev2Controller.resync(this) }
         watcher?.cancel()
         watcher = scope.launch {
-            VpnManager.status.collectLatest { render(it.state, it.serverName) }
+            VpnManager.status
+                .map { it.state to it.serverName }
+                .distinctUntilChanged()
+                .collectLatest { (state, server) -> render(state, server) }
         }
     }
 

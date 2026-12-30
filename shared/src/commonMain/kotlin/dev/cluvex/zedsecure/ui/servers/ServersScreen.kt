@@ -156,7 +156,6 @@ fun ServersScreen(
     val noirConnection = if (noir) dev.cluvex.zedsecure.ui.noir.rememberNoirServersConnection()
     else dev.cluvex.zedsecure.domain.model.ConnectionState.Idle
     val glassSearch = dev.cluvex.zedsecure.ui.glass.LocalGlassSearch.current
-    val lockedCannotShare = stringResource(Res.string.locked_cannot_share)
 
     fun toastImportFailure(e: Throwable) {
         val ovpn = (e as? dev.cluvex.zedsecure.domain.config.OvpnConfig.UnsupportedException)?.reason
@@ -358,7 +357,6 @@ fun ServersScreen(
 
     var moveTarget by remember { mutableStateOf<VpnProfile?>(null) }
 
-    var qrTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showCustomJson by remember { mutableStateOf(false) }
     var showPsiphon by remember { mutableStateOf(false) }
     var showDnsTunnel by remember { mutableStateOf(false) }
@@ -575,20 +573,6 @@ fun ServersScreen(
                     confirmDeleteInvalid = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                         repository.invalidCount()
                     }
-                }
-            },
-        )
-        dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-            text = stringResource(Res.string.export_all),
-            icon = Res.drawable.ic_ios_share,
-            glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Share,
-            onClick = {
-                overflowOpen = false
-                val payload = repository.exportAllPayloads()
-                if (payload.isBlank()) {
-                    toastRes(Res.string.nothing_to_export)
-                } else {
-                    platform.shareText(payload)
                 }
             },
         )
@@ -1145,17 +1129,6 @@ fun ServersScreen(
                             onServerActivated()
                         }
                     }
-                    val shareLink = remember(profile.id, profile.source, profile.name) {
-                        runCatching { repository.shareLinkOf(profile) }.getOrNull()
-                    }
-                    val onShare = {
-                        val pl = runCatching { repository.shareLinkOf(profile) }.getOrNull()
-                        if (pl == null) platform.toast(lockedCannotShare) else platform.shareText(pl)
-                    }
-                    val onShareQr = {
-                        qrTarget = runCatching { repository.shareLinkOf(profile) }.getOrNull()
-                            ?.let { profile.name to it }
-                    }
                     val onRename = { renameTarget = profile }
                     val onEdit = { editTarget = profile }
                     val onMoveGroup = { moveTarget = profile }
@@ -1202,11 +1175,8 @@ fun ServersScreen(
                             expanded = noirOpenId == profile.id,
                             onExpandedChange = { noirOpenId = if (it) profile.id else null },
                             onClick = onCardClick,
-                            canShare = shareLink != null,
                             onPingReal = onPingReal,
                             onPingTcp = onPingTcp,
-                            onShare = onShare,
-                            onShareQr = onShareQr,
                             onEdit = onEdit,
                             onRename = onRename,
                             onMoveGroup = moveGroup,
@@ -1214,9 +1184,6 @@ fun ServersScreen(
                         ) { close ->
                             ServerMenuItems(
                                 profile = profile,
-                                shareLink = shareLink,
-                                onShare = onShare,
-                                onShareQr = onShareQr,
                                 onEdit = onEdit,
                                 onRename = onRename,
                                 onMoveGroup = moveGroup,
@@ -1249,9 +1216,6 @@ fun ServersScreen(
                         ) { close ->
                             ServerMenuItems(
                                 profile = profile,
-                                shareLink = shareLink,
-                                onShare = onShare,
-                                onShareQr = onShareQr,
                                 onEdit = onEdit,
                                 onRename = onRename,
                                 onMoveGroup = onMoveGroup,
@@ -1284,9 +1248,6 @@ fun ServersScreen(
                         ) { close ->
                             ServerMenuItems(
                                 profile = profile,
-                                shareLink = shareLink,
-                                onShare = onShare,
-                                onShareQr = onShareQr,
                                 onEdit = onEdit,
                                 onRename = onRename,
                                 onMoveGroup = onMoveGroup,
@@ -1306,9 +1267,6 @@ fun ServersScreen(
                             selecting = selecting,
                             isSelected = profile.id in selected,
                             onClick = onCardClick,
-                            shareLink = shareLink,
-                            onShare = onShare,
-                            onShareQr = onShareQr,
                             onRename = onRename,
                             onEdit = onEdit,
                             onMoveGroup = onMoveGroup,
@@ -1829,20 +1787,6 @@ fun ServersScreen(
         )
     }
 
-    qrTarget?.let { (qrTitle, qrText) ->
-        dev.cluvex.zedsecure.ui.components.QrDialog(
-            title = qrTitle,
-            text = qrText,
-            copyLabel = stringResource(Res.string.action_copy),
-            shareLabel = stringResource(Res.string.action_share),
-            closeLabel = stringResource(Res.string.action_close),
-            unsupportedLabel = stringResource(Res.string.qr_too_large),
-            onCopy = { platform.copyToClipboard(qrText); toastRes(Res.string.copied) },
-            onShare = { platform.shareText(qrText) },
-            onDismiss = { qrTarget = null },
-        )
-    }
-
     editTarget?.let { target ->
         val singBoxFormLink = remember(target.id, editAsJson) { if (editAsJson) null else singBoxFormLinkOf(target) }
         val singBoxExtras = remember(target.id, editAsJson) {
@@ -2350,10 +2294,6 @@ private fun ServerCard(
     active: Boolean,
     subscriptionName: String?,
     onClick: () -> Unit,
-    onShare: () -> Unit,
-    onShareQr: () -> Unit,
-
-    shareLink: String?,
     onRename: () -> Unit,
     onEdit: () -> Unit,
 
@@ -2480,9 +2420,6 @@ private fun ServerCard(
                 ) {
                     ServerMenuItems(
                         profile = profile,
-                        shareLink = shareLink,
-                        onShare = onShare,
-                        onShareQr = onShareQr,
                         onEdit = onEdit,
                         onRename = onRename,
                         onMoveGroup = onMoveGroup,
@@ -2888,9 +2825,6 @@ private fun singBoxFormLinkOf(profile: VpnProfile): String? {
 @Composable
 private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
     profile: VpnProfile,
-    shareLink: String?,
-    onShare: () -> Unit,
-    onShareQr: () -> Unit,
     onEdit: () -> Unit,
     onRename: () -> Unit,
     onMoveGroup: (() -> Unit)?,
@@ -2899,21 +2833,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
     onDelete: () -> Unit,
     close: () -> Unit,
 ) {
-    dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-        text = stringResource(Res.string.action_share),
-        icon = Res.drawable.ic_ios_share,
-        glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Share,
-
-        enabled = shareLink != null,
-        onClick = { close(); onShare() },
-    )
-    dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-        text = stringResource(Res.string.action_share_qr),
-        icon = Res.drawable.ic_qr_code_2,
-        glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Qr,
-        enabled = shareLink != null,
-        onClick = { close(); onShareQr() },
-    )
     dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
         text = stringResource(Res.string.action_edit),
         icon = Res.drawable.ic_edit,

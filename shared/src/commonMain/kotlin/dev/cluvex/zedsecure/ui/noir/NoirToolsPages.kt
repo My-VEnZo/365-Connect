@@ -29,9 +29,7 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 internal fun NoirToolsVaultActions(
-    createLabel: String,
     importLabel: String,
-    onCreate: () -> Unit,
     onImport: () -> Unit,
 ) {
     Column(
@@ -39,18 +37,10 @@ internal fun NoirToolsVaultActions(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         NoirButton(
-            text = createLabel,
-            onClick = onCreate,
-            modifier = Modifier.fillMaxWidth(),
-            kind = NoirButtonKind.Accent,
-            icon = GlassIcons.Lock,
-            height = 54.dp,
-        )
-        NoirButton(
             text = importLabel,
             onClick = onImport,
             modifier = Modifier.fillMaxWidth(),
-            kind = NoirButtonKind.Secondary,
+            kind = NoirButtonKind.Accent,
             icon = GlassIcons.Download,
             height = 54.dp,
         )

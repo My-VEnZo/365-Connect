@@ -113,19 +113,9 @@ fun VaultScreen(
     onActiveChanged: () -> Unit = {},
 ) {
     val platform = LocalPlatform.current
-    val needConfigMsg = stringResource(Res.string.vault_need_config_first)
     val profiles by repository.profiles.collectAsStateWithLifecycle()
     val activeId by repository.activeId.collectAsStateWithLifecycle()
     val locked = profiles.filter { it.isLocked }
-
-    val sources = remember(profiles) {
-        profiles.filter { p ->
-            !p.isLocked && !p.isProxyChain && !p.isCrossChain && !p.isAutoSelect && p.rawPayload() != null
-        }
-    }
-    var showCreate by remember { mutableStateOf(false) }
-    var sealing by remember { mutableStateOf(false) }
-    val sealScope = rememberCoroutineScope()
     val activeLabel = stringResource(Res.string.config_active)
     val lockedLabel = stringResource(Res.string.locked_badge)
 
@@ -137,12 +127,7 @@ fun VaultScreen(
         modifier = modifier,
     ) {
         if (Glass.active) PageNote(stringResource(Res.string.vault_intro_body))
-        VaultActions(
-            onCreate = {
-                if (sources.isEmpty()) platform.toast(needConfigMsg) else showCreate = true
-            },
-            onImport = onImportRequested,
-        )
+        VaultActions(onImport = onImportRequested)
         if (locked.isEmpty()) {
             VaultEmpty()
         } else {
@@ -177,64 +162,29 @@ fun VaultScreen(
         Spacer(Modifier.height(24.dp))
     }
 
-    if (showCreate) {
-        CreateLockedSheet(
-            sources = sources,
-            sealing = sealing,
-            onDismiss = { showCreate = false },
-            onCreate = { chosen, form, combine ->
-                sealing = true
-                sealScope.launch {
-                    val files = runCatching {
-                        withContext(Dispatchers.Default) {
-                            repository.lockedRequests(chosen, form, combine)
-                                .map { (request, fileName) -> fileName to repository.createLockedZsx(request) }
-                        }
-                    }.getOrNull()
-                    sealing = false
-                    if (files != null) {
-                        platform.shareFiles(files)
-                        showCreate = false
-                    }
-                }
-            },
-        )
-    }
 }
 
 @Composable
-private fun VaultActions(onCreate: () -> Unit, onImport: () -> Unit) {
-    val create = stringResource(Res.string.vault_create)
+private fun VaultActions(onImport: () -> Unit) {
     val import = stringResource(Res.string.vault_import)
     when {
-        dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.NoirToolsVaultActions(create, import, onCreate, onImport)
+        dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.NoirToolsVaultActions(import, onImport)
         Glass.active -> Column(
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            GlassWideButton(create, GlassIcons.Lock, primary = true, onClick = onCreate)
-            GlassWideButton(import, GlassIcons.Doc, primary = false, onClick = onImport)
+            GlassWideButton(import, GlassIcons.Doc, primary = true, onClick = onImport)
         }
         Bento.active -> Row(
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            BentoActionTile(create, Res.drawable.ic_lock, Bento.colors.limeTone, MaterialShapes.Cookie6Sided, Modifier.weight(1f), onCreate)
             BentoActionTile(import, Res.drawable.ic_download, Bento.colors.tone(BentoToneKind.Violet), MaterialShapes.Clover4Leaf, Modifier.weight(1f), onImport)
         }
         else -> Column(
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Button(
-                onClick = onCreate,
-                shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Icon(painterResource(Res.drawable.ic_lock), null, Modifier.size(20.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(create, fontWeight = FontWeight.SemiBold)
-            }
             FilledTonalButton(
                 onClick = onImport,
                 shape = RoundedCornerShape(28.dp),

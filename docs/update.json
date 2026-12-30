@@ -1,12 +1,12 @@
 {
-  "version": "1.3.7",
-  "notes": "### What's new\n\n- ✅ Sharing a config now uses the 365 Connect format for every type, including OpenConnect, Psiphon, DNSTT, Tor, SSH, MasterDNS and IKEv2: shared links start with `365connect://` instead of `zedsecure://`. Other 365 Connect users can import them by opening the link, pasting it or scanning the QR code. Old `zedsecure://` links are still accepted.\n- ✅ Fixed heavy UI and lag on Android, macOS and Windows: the main screen no longer recomposes the whole page every second while connected; server lists and share data are no longer rebuilt on every update or scroll; Bento headers no longer rebuild shapes every frame; desktop settings no longer write to disk on the UI thread; server startup no longer parses every saved config.\n- ✅ Traffic usage is now saved in batches instead of updating the server list every second, and it is flushed when the connection stops.",
+  "version": "1.3.8",
+  "notes": "### What's new\n\n- ✅ Removed all sharing features completely: the Share and Share as QR menu items on servers, the export-all share item, log sharing, DNS scan list sharing, and the Vault create-and-share flow are gone. Copy stays available.\n- ✅ Fixed high CPU use while connected: the Quick Settings tile no longer redraws every second, notification and widget updates are reduced to every 5 seconds (60 seconds with the screen off), background polling drops from every second to every 5 seconds (15 seconds with the screen off), and ambient home animations stop when the phone is not in a high-performance state.\n- ✅ This cuts the System UI and app work that caused the control center lag and slow app opening while connected.",
   "page": "https://github.com/My-VEnZo/365-Connect/releases/latest",
   "assets": {
-    "365-Connect-1.3.7-arm64-v8a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.7/365-Connect-1.3.7-arm64-v8a.apk",
-    "365-Connect-1.3.7-armeabi-v7a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.7/365-Connect-1.3.7-armeabi-v7a.apk",
-    "365-Connect-1.3.7-x86.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.7/365-Connect-1.3.7-x86.apk",
-    "365-Connect-1.3.7-x86_64.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.7/365-Connect-1.3.7-x86_64.apk",
-    "365-Connect-1.3.7-universal.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.7/365-Connect-1.3.7-universal.apk"
+    "365-Connect-1.3.8-arm64-v8a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.8/365-Connect-1.3.8-arm64-v8a.apk",
+    "365-Connect-1.3.8-armeabi-v7a.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.8/365-Connect-1.3.8-armeabi-v7a.apk",
+    "365-Connect-1.3.8-x86.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.8/365-Connect-1.3.8-x86.apk",
+    "365-Connect-1.3.8-x86_64.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.8/365-Connect-1.3.8-x86_64.apk",
+    "365-Connect-1.3.8-universal.apk": "https://github.com/My-VEnZo/365-Connect/releases/download/v1.3.8/365-Connect-1.3.8-universal.apk"
   }
 }

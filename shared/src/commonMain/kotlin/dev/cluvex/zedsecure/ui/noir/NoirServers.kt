@@ -415,11 +415,8 @@ fun NoirServersRow(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     onClick: () -> Unit,
-    canShare: Boolean,
     onPingReal: () -> Unit,
     onPingTcp: () -> Unit,
-    onShare: () -> Unit,
-    onShareQr: () -> Unit,
     onEdit: () -> Unit,
     onRename: () -> Unit,
     onMoveGroup: (() -> Unit)?,
@@ -566,12 +563,9 @@ fun NoirServersRow(
                     subscription = subscription,
                     active = active,
                     connection = connection,
-                    canShare = canShare,
                     onUse = onClick,
                     onPingReal = onPingReal,
                     onPingTcp = onPingTcp,
-                    onShare = onShare,
-                    onShareQr = onShareQr,
                     onEdit = onEdit,
                     onRename = onRename,
                     onMoveGroup = onMoveGroup,
@@ -996,12 +990,9 @@ private fun ServersDetails(
     subscription: String?,
     active: Boolean,
     connection: ConnectionState,
-    canShare: Boolean,
     onUse: () -> Unit,
     onPingReal: () -> Unit,
     onPingTcp: () -> Unit,
-    onShare: () -> Unit,
-    onShareQr: () -> Unit,
     onEdit: () -> Unit,
     onRename: () -> Unit,
     onMoveGroup: (() -> Unit)?,
@@ -1014,10 +1005,6 @@ private fun ServersDetails(
         if (canPing) {
             add(NoirServersTool(GlassIcons.Bolt, Res.string.ping_real, onPingReal))
             add(NoirServersTool(GlassIcons.Speed, Res.string.ping_tcp, onPingTcp))
-        }
-        if (canShare) {
-            add(NoirServersTool(GlassIcons.Share, Res.string.action_share, onShare))
-            add(NoirServersTool(GlassIcons.Qr, Res.string.noir_servers_qr, onShareQr))
         }
         if (profile.isEditable) add(NoirServersTool(GlassIcons.Sliders, Res.string.action_edit, onEdit))
         add(NoirServersTool(GlassIcons.Pencil, Res.string.servers_rename, onRename))

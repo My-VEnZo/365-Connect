@@ -238,7 +238,6 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true, start
                 platform.copyToClipboard(exportText())
                 platform.toast(logsCopied)
             },
-            onShare = { platform.shareText(exportText()) },
             onClear = clearShown,
             sitesMode = sitesMode,
             sites = shownSites,
@@ -265,25 +264,21 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true, start
                 Spacer(Modifier.weight(1f))
             }
             val copyLabel = stringResource(Res.string.logs_copy)
-            val shareLabel = stringResource(Res.string.logs_share)
             val clearLabel = stringResource(Res.string.logs_clear)
             val onCopy = {
                 platform.copyToClipboard(exportText())
                 platform.toast(logsCopied)
             }
-            val onShare = { platform.shareText(exportText()) }
             val onClear = clearShown
             if (glass) {
                 GlassToolGroup(
                     listOf(
                         GlassToolItem(GlassIcons.Copy, copyLabel, onCopy),
-                        GlassToolItem(GlassIcons.Share, shareLabel, onShare),
                         GlassToolItem(GlassIcons.Trash, clearLabel, onClear),
                     ),
                 )
             } else {
                 FilledTonalIconButton(onClick = onCopy) { Icon(painterResource(Res.drawable.ic_content_paste), copyLabel, Modifier.size(18.dp)) }
-                FilledTonalIconButton(onClick = onShare) { Icon(painterResource(Res.drawable.ic_ios_share), shareLabel, Modifier.size(18.dp)) }
                 FilledTonalIconButton(onClick = onClear) { Icon(painterResource(Res.drawable.ic_delete), clearLabel, Modifier.size(18.dp)) }
             }
         }
@@ -481,7 +476,6 @@ private fun NoirLogBody(
     atBottom: Boolean,
     onJump: () -> Unit,
     onCopy: () -> Unit,
-    onShare: () -> Unit,
     onClear: () -> Unit,
     sitesMode: Boolean,
     sites: List<ConnSite>,
@@ -510,13 +504,6 @@ private fun NoirLogBody(
                 icon = GlassIcons.Copy,
                 label = stringResource(Res.string.logs_copy),
                 onClick = onCopy,
-                size = 40.dp,
-                iconSize = 18.dp,
-            )
-            NoirIconButton(
-                icon = GlassIcons.Share,
-                label = stringResource(Res.string.logs_share),
-                onClick = onShare,
                 size = 40.dp,
                 iconSize = 18.dp,
             )

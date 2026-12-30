@@ -879,10 +879,6 @@ private fun ScanResultsView(
                     scope.launch { platform.toast(getString(Res.string.dnsscan_copied, list.size)) }
                 },
             )
-            SettingsActionRow(
-                title = stringResource(Res.string.dnsscan_share),
-                onClick = { platform.shareText(pickList(selected, visible, visible.size).joinToString("\n") { it.endpoint }) },
-            )
             if (pick == null && onPool != null) {
                 SettingsActionRow(
                     title = stringResource(Res.string.dnsscan_pool),
