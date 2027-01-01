@@ -62,7 +62,7 @@ import dev.cluvex.zedsecure.shared.resources.tray_all_servers
 import dev.cluvex.zedsecure.shared.resources.ic_tray_connected
 import dev.cluvex.zedsecure.shared.resources.ic_tray_connecting
 import dev.cluvex.zedsecure.shared.resources.ic_tray_disconnected
-import dev.cluvex.zedsecure.shared.resources.ic_zed_mark
+import dev.cluvex.zedsecure.shared.resources.brand_logo
 import dev.cluvex.zedsecure.shared.resources.zsx_expired
 import dev.cluvex.zedsecure.shared.resources.zsx_invalid
 import dev.cluvex.zedsecure.shared.resources.zsx_legacy
@@ -448,7 +448,7 @@ fun main(args: Array<String>) {
             },
             visible = windowVisible,
             title = "365 Connect",
-            icon = painterResource(Res.drawable.ic_zed_mark),
+            icon = painterResource(Res.drawable.brand_logo),
             resizable = false,
             state = windowState,
             onKeyEvent = { event ->
